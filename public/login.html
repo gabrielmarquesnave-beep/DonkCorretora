@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar — Donk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="/assets/i18n.js" defer></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04060F;--bg-2:#080B1A;--surface:rgba(255,255,255,.04);--surface-2:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.08);--border-bright:rgba(255,255,255,.16);
+  --text:#F4F6FB;--text-dim:#A5ADC2;--text-faint:#5C6480;
+  --blue:#3B82F6;--blue-light:#60A5FA;--green:#00D68F;--red:#FF4D6A;
+  --font:'Sora',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:24px;overflow-x:hidden;position:relative;
+  -webkit-font-smoothing:antialiased;
+}
+.bg-aura{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(59,130,246,.2),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 20% 80%,rgba(0,214,143,.08),transparent 70%),
+    radial-gradient(ellipse 50% 30% at 90% 60%,rgba(255,77,106,.06),transparent 70%),
+    var(--bg);
+}
+.bg-grid{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:50px 50px;
+  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 30%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 30%,transparent 80%);
+}
+.particles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.particles span{
+  position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;
+  background:var(--blue);opacity:0;animation:rise linear infinite;
+  box-shadow:0 0 10px var(--blue);
+}
+@keyframes rise{
+  0%{opacity:0;transform:translateY(0)}
+  10%,90%{opacity:.5}
+  100%{opacity:0;transform:translateY(-110vh)}
+}
+
+.brand{
+  position:absolute;top:32px;left:32px;
+  display:flex;align-items:center;gap:10px;text-decoration:none;
+  z-index:10;
+}
+.logo-mark{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;color:#fff;font-size:18px;
+  box-shadow:0 0 24px rgba(59,130,246,.5);
+}
+.logo-text{font-weight:700;font-size:22px;color:var(--text);letter-spacing:-.5px}
+.logo-text span{color:var(--blue-light)}
+
+.auth-card{
+  width:100%;max-width:460px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid var(--border-bright);
+  border-radius:24px;
+  padding:48px 40px;
+  box-shadow:
+    0 40px 80px rgba(0,0,0,.6),
+    0 0 60px rgba(59,130,246,.15),
+    inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  position:relative;
+  animation:fadeUp .6s ease-out;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.auth-head{text-align:center;margin-bottom:32px}
+.auth-head .ic{
+  width:64px;height:64px;margin:0 auto 16px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(59,130,246,.05));
+  border:1px solid rgba(59,130,246,.3);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--blue-light);
+  box-shadow:0 0 30px rgba(59,130,246,.2);
+}
+.auth-head h1{font-size:26px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:-.5px}
+.auth-head p{color:var(--text-dim);font-size:14px}
+.auth-head p a{color:var(--blue-light);font-weight:600;text-decoration:none}
+.auth-head p a:hover{text-decoration:underline}
+
+.field{margin-bottom:18px}
+.field label{
+  display:block;font-size:12px;color:var(--text-dim);
+  font-weight:600;margin-bottom:8px;
+  text-transform:uppercase;letter-spacing:1.2px;
+}
+.input-wrap{position:relative}
+.input-wrap .icn{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  color:var(--text-faint);pointer-events:none;
+}
+.field input{
+  width:100%;padding:14px 16px 14px 46px;
+  background:rgba(0,0,0,.3);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  color:var(--text);font-size:15px;font-family:var(--font);
+  outline:none;transition:border-color .2s,background .2s;
+}
+.field input::placeholder{color:var(--text-faint)}
+.field input:focus{
+  border-color:var(--blue);
+  background:rgba(59,130,246,.06);
+  box-shadow:0 0 0 4px rgba(59,130,246,.1);
+}
+.field input:focus + .icn,.input-wrap:focus-within .icn{color:var(--blue-light)}
+
+.btn-submit{
+  width:100%;padding:15px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  color:#fff;font-size:15px;font-weight:700;font-family:var(--font);
+  cursor:pointer;letter-spacing:.4px;
+  box-shadow:0 8px 24px rgba(59,130,246,.4),inset 0 1px 0 rgba(255,255,255,.2);
+  position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;
+  margin-top:8px;
+}
+.btn-submit::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%);
+  transform:translateX(-100%);transition:transform .6s;
+}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(59,130,246,.5)}
+.btn-submit:hover::before{transform:translateX(100%)}
+.btn-submit:disabled{opacity:.7;cursor:not-allowed;transform:none}
+
+.error-msg{
+  background:rgba(255,77,106,.1);border:1px solid rgba(255,77,106,.3);
+  color:#ff8fa3;padding:12px 16px;border-radius:10px;
+  font-size:13px;margin-bottom:16px;display:none;
+}
+
+.divider{
+  display:flex;align-items:center;gap:16px;
+  margin:28px 0 20px;color:var(--text-faint);font-size:11px;
+  text-transform:uppercase;letter-spacing:1.4px;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.btn-demo{
+  width:100%;padding:13px;
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--border-bright);border-radius:12px;
+  font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;
+  transition:all .2s;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-demo:hover{border-color:var(--blue);color:var(--blue-light);background:rgba(59,130,246,.06)}
+
+.forgot{text-align:center;margin-top:16px}
+.forgot a{color:var(--text-faint);font-size:12px;text-decoration:none;transition:color .15s}
+.forgot a:hover{color:var(--blue-light)}
+
+.back-home{
+  position:absolute;top:32px;right:32px;
+  display:flex;align-items:center;gap:6px;
+  color:var(--text-dim);text-decoration:none;font-size:13px;
+  padding:8px 14px;border:1px solid var(--border);border-radius:10px;
+  background:rgba(0,0,0,.3);backdrop-filter:blur(10px);
+  transition:all .2s;z-index:10;
+}
+.back-home:hover{border-color:var(--blue);color:var(--blue-light)}
+.lang-toggle{
+  position:absolute;top:32px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.3);border:1px solid var(--border);
+  color:var(--text-dim);font-family:var(--mono);font-weight:800;font-size:11px;
+  padding:7px 12px;border-radius:8px;cursor:pointer;letter-spacing:.6px;
+  backdrop-filter:blur(10px);transition:all .2s;z-index:10;
+}
+.lang-toggle:hover{border-color:var(--blue);color:var(--blue-light)}
+
+@media(max-width:600px){
+  .brand{top:20px;left:20px}
+  .brand .logo-text{display:none}
+  .back-home{top:20px;right:20px}
+  .lang-toggle{top:20px}
+  .auth-card{padding:36px 24px;border-radius:20px}
+  .auth-head h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-aura"></div>
+<div class="bg-grid"></div>
+<div class="particles" id="particles"></div>
+
+<a href="/" class="brand">
+  <div class="logo-mark">D</div>
+  <div class="logo-text">Donk<span>.</span></div>
+</a>
+<button class="lang-toggle" data-i18n-toggle>EN</button>
+<a href="/" class="back-home">← <span data-i18n="common.back">Voltar</span></a>
+
+<div class="auth-card">
+  <div class="auth-head">
+    <div class="ic">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0110 0v4"/>
+      </svg>
+    </div>
+    <h1 data-i18n="login.title">Bem-vindo de volta</h1>
+    <p><span data-i18n="register.has_account">Não tem conta?</span> <a href="/register" data-i18n="login.demo_cta">Criar conta grátis</a></p>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <form id="loginForm" autocomplete="on">
+    <div class="field">
+      <label data-i18n="common.email">E-mail</label>
+      <div class="input-wrap">
+        <input type="email" name="email" data-i18n-ph="login.email_ph" placeholder="seu@email.com" required autocomplete="email">
+        <svg class="icn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="field">
+      <label data-i18n="common.password">Senha</label>
+      <div class="input-wrap">
+        <input type="password" name="password" data-i18n-ph="login.pass_ph" placeholder="Sua senha" required autocomplete="current-password">
+        <svg class="icn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0110 0v4"/>
+        </svg>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit" id="submitBtn" data-i18n="login.btn">Entrar</button>
+  </form>
+
+  <div class="forgot"><a href="mailto:gabrielmtk10@gmail.com" data-i18n="login.forgot">Esqueceu a senha?</a></div>
+
+  <div class="divider" data-i18n="login.or">ou</div>
+
+  <a href="/register" class="btn-demo">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+    </svg>
+    <span data-i18n="login.demo_cta">Criar Conta Demo Grátis</span>
+  </a>
+</div>
+
+<script>
+// Partículas
+(function(){
+  const c = document.getElementById('particles');
+  for (let i = 0; i < 24; i++) {
+    const s = document.createElement('span');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDuration = (Math.random() * 14 + 8) + 's';
+    s.style.animationDelay = Math.random() * 12 + 's';
+    if (Math.random() > .6) { s.style.background = '#00D68F'; s.style.boxShadow = '0 0 10px #00D68F'; }
+    c.appendChild(s);
+  }
+})();
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const err = document.getElementById('errorMsg');
+  err.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = (window.t ? window.t('login.btn.loading') : 'Entrando...');
+
+  const data = Object.fromEntries(new FormData(e.target));
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'Erro ao entrar');
+    window.location.href = json.is_admin ? '/admin' : '/trade';
+  } catch (error) {
+    err.textContent = error.message;
+    err.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = (window.t ? window.t('login.btn') : 'Entrar');
+  }
+});
+</script>
+<script src="/assets/support-widget.js" defer></script>
+</body>
+</html>

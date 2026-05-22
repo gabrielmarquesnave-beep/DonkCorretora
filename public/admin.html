@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Donk</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/assets/i18n.js" defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04060F;--bg2:#0A0F1C;--s1:#0E1426;--s2:#11172A;--s3:#1A2240;
+  --bd:#1F2842;--bd2:#2A3458;
+  --w:#F4F6FB;--m:#A5ADC2;--st:#6B7490;
+  --blue:#5B8DEF;--blue-d:#3A6FD8;--blue-glow:rgba(91,141,239,.18);
+  --green:#00D68F;--green-d:#00A872;--green-glow:rgba(0,214,143,.20);
+  --red:#FF4D6A;--red-d:#D9304F;--red-glow:rgba(255,77,106,.20);
+  --gold:#FFB300;--gold-glow:rgba(255,179,0,.18);
+  --font:'Sora',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --ease-snap:cubic-bezier(.22,1,.36,1);
+}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--m);min-height:100vh;
+  padding-bottom:60px;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(91,141,239,.08), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(0,214,143,.05), transparent 70%);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+
+/* TOPBAR */
+.topbar{
+  background:rgba(10,15,28,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--bd);
+  padding:0 24px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{
+  width:34px;height:34px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font);font-weight:800;color:#fff;font-size:15px;
+  background:linear-gradient(135deg,#FF4D6A,#D9304F);
+  box-shadow:0 6px 18px rgba(255,77,106,.35),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.logo-text{font-weight:800;font-size:19px;color:var(--w);letter-spacing:-.4px}
+.logo-text .admin-tag{
+  color:#FF4D6A;font-size:9.5px;margin-left:8px;letter-spacing:1.6px;font-weight:800;
+  padding:3px 7px;border:1px solid rgba(255,77,106,.35);border-radius:5px;
+  background:rgba(255,77,106,.08);
+  vertical-align:middle;
+}
+.back{
+  color:var(--m);text-decoration:none;font-size:13px;font-weight:500;
+  padding:8px 14px;border:1px solid var(--bd);border-radius:9px;
+  margin-left:14px;background:var(--s2);transition:all .15s;
+}
+.back:hover{color:var(--w);border-color:var(--blue);background:var(--s3)}
+
+/* CONTAINER */
+.container{max-width:1280px;margin:32px auto;padding:0 24px}
+h1{
+  font-size:28px;color:var(--w);font-weight:800;letter-spacing:-.6px;margin-bottom:6px;
+  background:linear-gradient(180deg,#fff 0%,#C4C9D4 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.subtitle{color:var(--st);font-size:13px;margin-bottom:28px;font-weight:500}
+.subtitle::before{content:'●';color:var(--green);margin-right:8px;font-size:9px;vertical-align:middle}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin-bottom:28px}
+.kpi{
+  background:linear-gradient(180deg,var(--s1) 0%,var(--bg2) 100%);
+  border:1px solid var(--bd);border-radius:14px;padding:18px 20px;
+  position:relative;overflow:hidden;
+  transition:border-color .2s,transform .2s var(--ease-snap),box-shadow .2s;
+}
+.kpi::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(91,141,239,.4),transparent);
+}
+.kpi:hover{border-color:var(--bd2);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.kpi .label{
+  font-size:10px;color:var(--st);text-transform:uppercase;letter-spacing:1.4px;font-weight:700;
+}
+.kpi .value{
+  font-family:var(--mono);font-size:24px;font-weight:700;color:var(--w);
+  margin-top:8px;letter-spacing:-.6px;font-feature-settings:'tnum';
+}
+.kpi .value.alert{color:var(--gold)}
+.kpi .value.green{color:var(--green)}
+
+/* TABS */
+.tabs{
+  display:flex;gap:2px;
+  border-bottom:1px solid var(--bd);margin-bottom:24px;flex-wrap:wrap;
+  background:var(--s1);border-radius:12px 12px 0 0;padding:4px 4px 0;
+}
+.tab{
+  padding:12px 18px;background:none;border:none;
+  color:var(--st);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);
+  border-bottom:2px solid transparent;border-radius:8px 8px 0 0;
+  transition:all .15s;letter-spacing:.2px;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.tab:hover{color:var(--w);background:rgba(255,255,255,.02)}
+.tab.active{
+  color:var(--w);
+  background:linear-gradient(180deg,rgba(91,141,239,.10),transparent);
+  border-bottom-color:var(--blue);
+  box-shadow:inset 0 1px 0 rgba(91,141,239,.18);
+}
+
+/* PANEL */
+.panel{
+  display:none;
+  background:linear-gradient(180deg,var(--s1) 0%,var(--bg2) 100%);
+  border:1px solid var(--bd);border-radius:14px;padding:22px;
+}
+.panel.active{display:block;animation:fadeIn .25s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{
+  font-size:10px;color:var(--st);text-transform:uppercase;letter-spacing:1px;font-weight:700;
+  background:var(--bg2);
+}
+td{color:var(--m)}
+td.mono{font-family:var(--mono);color:var(--w);font-feature-settings:'tnum';font-size:12.5px;font-weight:600}
+tr:hover td{background:rgba(91,141,239,.03)}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Scroll horizontal listas */
+#depList,#wdList,#userList,#tradeList,#logList{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#depList::-webkit-scrollbar,#wdList::-webkit-scrollbar,#userList::-webkit-scrollbar,
+#tradeList::-webkit-scrollbar,#logList::-webkit-scrollbar{height:8px}
+#depList::-webkit-scrollbar-thumb,#wdList::-webkit-scrollbar-thumb,
+#userList::-webkit-scrollbar-thumb,#tradeList::-webkit-scrollbar-thumb,
+#logList::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
+
+/* BOTÕES PREMIUM */
+.btn{
+  padding:8px 14px;border:none;border-radius:8px;
+  font-size:11.5px;font-weight:700;cursor:pointer;font-family:var(--font);
+  transition:transform .15s var(--ease-snap),box-shadow .15s,filter .15s;
+  letter-spacing:.3px;display:inline-flex;align-items:center;gap:5px;
+  position:relative;overflow:hidden;
+}
+.btn:active{transform:scale(.96)}
+.btn.green{
+  background:linear-gradient(135deg,var(--green) 0%,var(--green-d) 100%);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(0,214,143,.30),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn.green:hover{box-shadow:0 6px 18px rgba(0,214,143,.42),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.red{
+  background:linear-gradient(135deg,var(--red) 0%,var(--red-d) 100%);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(255,77,106,.30),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn.red:hover{box-shadow:0 6px 18px rgba(255,77,106,.42),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.blue{
+  background:linear-gradient(135deg,var(--blue) 0%,var(--blue-d) 100%);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(91,141,239,.30),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn.blue:hover{box-shadow:0 6px 18px rgba(91,141,239,.42),inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.ghost{
+  background:var(--s2);color:var(--m);border:1px solid var(--bd);
+}
+.btn.ghost:hover{border-color:var(--blue);color:var(--blue);background:var(--s3)}
+
+/* STATUS BADGES */
+.status-badge{
+  font-size:10px;padding:4px 10px;border-radius:14px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.6px;display:inline-flex;align-items:center;gap:5px;
+  border:1px solid transparent;
+}
+.status-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.status-badge.awaiting_payment,.status-badge.pending{background:rgba(255,179,0,.10);color:var(--gold);border-color:rgba(255,179,0,.25)}
+.status-badge.user_confirmed{background:var(--blue-glow);color:var(--blue);border-color:rgba(91,141,239,.30)}
+.status-badge.paid,.status-badge.approved{background:rgba(0,214,143,.10);color:var(--green);border-color:rgba(0,214,143,.30)}
+.status-badge.rejected{background:rgba(255,77,106,.10);color:var(--red);border-color:rgba(255,77,106,.30)}
+
+.flag{
+  font-size:9px;background:linear-gradient(135deg,var(--red),var(--red-d));
+  color:#fff;padding:2px 7px;border-radius:5px;margin-left:6px;font-weight:800;letter-spacing:.6px;
+  box-shadow:0 2px 8px rgba(255,77,106,.4);
+}
+
+/* SEARCH ROW — SELECT CUSTOM */
+.search-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.search-row input,.search-row select{
+  background:var(--s2);border:1px solid var(--bd);border-radius:9px;
+  padding:11px 14px;color:var(--w);font-size:13px;font-family:var(--font);
+  outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.search-row input{flex:1;min-width:220px}
+.search-row input:focus,.search-row select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow)}
+.search-row select{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%23A5ADC2' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 14px center;
+  padding-right:36px;cursor:pointer;font-weight:500;
+}
+.search-row select:hover{border-color:var(--bd2)}
+
+.empty{
+  text-align:center;padding:40px 20px;color:var(--st);font-size:13px;
+  background:var(--bg2);border:1px dashed var(--bd);border-radius:10px;
+}
+
+/* MODAL PREMIUM */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(4,6,15,.78);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;z-index:999;padding:20px;
+}
+.modal-bg.show{display:flex;animation:fadeIn .2s ease-out}
+.modal{
+  background:linear-gradient(180deg,var(--s1) 0%,var(--bg2) 100%);
+  border:1px solid var(--bd);border-radius:16px;padding:26px;max-width:460px;width:100%;
+  box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.modal h3{color:var(--w);font-size:17px;font-weight:700;margin-bottom:16px;letter-spacing:-.3px}
+.modal .field{margin-bottom:14px}
+.modal label{
+  display:block;font-size:10px;color:var(--st);margin-bottom:7px;
+  text-transform:uppercase;letter-spacing:1.2px;font-weight:700;
+}
+.modal input,.modal textarea,.modal select{
+  width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:9px;
+  padding:11px 13px;color:var(--w);font-size:13px;font-family:var(--font);
+  outline:none;resize:vertical;transition:border-color .15s,box-shadow .15s;
+}
+.modal input:focus,.modal textarea:focus,.modal select:focus{
+  border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow);
+}
+.modal textarea{min-height:88px}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+@media(max-width:720px){
+  .topbar{padding:0 14px;height:54px}
+  .container{margin:20px auto;padding:0 14px}
+  h1{font-size:22px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .kpi{padding:14px 16px}
+  .kpi .value{font-size:18px}
+  table{font-size:11.5px}
+  th,td{padding:8px 6px}
+  .tabs{padding:3px 3px 0;overflow-x:auto;flex-wrap:nowrap}
+  .tab{padding:10px 12px;font-size:12px;flex-shrink:0}
+  .back{display:none}
+  .logo-text .admin-tag{font-size:8.5px;padding:2px 5px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center">
+    <a href="/" class="logo">
+      <div class="logo-mark">D</div>
+      <div class="logo-text">Donk<span class="admin-tag">ADMIN</span></div>
+    </a>
+    <a href="/trade" class="back">Trading</a>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="btn ghost" data-i18n-toggle style="font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.6px;min-width:44px;justify-content:center">EN</button>
+    <button class="btn ghost" onclick="logout()">Sair</button>
+  </div>
+</div>
+
+<div class="container">
+  <h1>Painel Administrativo</h1>
+  <p class="subtitle">Acesso restrito · Toda ação fica registrada</p>
+
+  <div class="kpi-grid" id="kpis"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="deposits" onclick="switchTab('deposits')">Depósitos <span id="depFlag"></span></button>
+    <button class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">Saques <span id="wdFlag"></span></button>
+    <button class="tab" data-tab="users" onclick="switchTab('users')">Usuários</button>
+    <button class="tab" data-tab="trades" onclick="switchTab('trades')">Operações</button>
+    <button class="tab" data-tab="logs" onclick="switchTab('logs')">Logs</button>
+  </div>
+
+  <!-- DEPÓSITOS -->
+  <div class="panel active" id="panel-deposits">
+    <div class="search-row">
+      <select id="depFilter" onchange="loadDeposits()">
+        <option value="user_confirmed">Aguardando aprovação</option>
+        <option value="awaiting_payment">Sem confirmação do user</option>
+        <option value="paid">Aprovados</option>
+        <option value="rejected">Rejeitados</option>
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div id="depList"></div>
+  </div>
+
+  <!-- SAQUES -->
+  <div class="panel" id="panel-withdrawals">
+    <div class="search-row">
+      <select id="wdFilter" onchange="loadWithdrawals()">
+        <option value="pending">Pendentes</option>
+        <option value="paid">Pagos</option>
+        <option value="rejected">Rejeitados</option>
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div id="wdList"></div>
+  </div>
+
+  <!-- USUÁRIOS -->
+  <div class="panel" id="panel-users">
+    <div id="userList"></div>
+  </div>
+
+  <!-- OPERAÇÕES -->
+  <div class="panel" id="panel-trades">
+    <div id="tradeList"></div>
+  </div>
+
+  <!-- LOGS -->
+  <div class="panel" id="panel-logs">
+    <div id="logList"></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Confirmar</h3>
+    <div id="modalBody"></div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn blue" id="modalConfirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ───────────────────── INIT
+async function init() {
+  try {
+    const me = await fetch('/api/me');
+    if (!me.ok) { window.location.href = '/login'; return; }
+    const u = await me.json();
+    if (!u.is_admin) { alert('Acesso restrito. Você não é administrador.'); window.location.href = '/trade'; return; }
+    await loadOverview();
+    await loadDeposits();
+  } catch { window.location.href = '/login'; }
+}
+
+async function logout() {
+  await fetch('/api/logout', { method: 'POST' });
+  window.location.href = '/';
+}
+
+function fmt(v) { return 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtDate(s) { return new Date(s.replace(' ','T') + 'Z').toLocaleString('pt-BR'); }
+function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+// ───────────────────── OVERVIEW
+async function loadOverview() {
+  const r = await fetch('/api/admin/overview');
+  const d = await r.json();
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><div class="label">Usuários</div><div class="value">${d.users}</div></div>
+    <div class="kpi"><div class="label">Saldo real total</div><div class="value">${fmt(d.total_real)}</div></div>
+    <div class="kpi"><div class="label">Saldo demo total</div><div class="value">${fmt(d.total_demo)}</div></div>
+    <div class="kpi"><div class="label">Depósitos pendentes</div><div class="value ${d.pending_deposits ? 'alert' : ''}">${d.pending_deposits}</div></div>
+    <div class="kpi"><div class="label">Saques pendentes</div><div class="value ${d.pending_withdrawals ? 'alert' : ''}">${d.pending_withdrawals}</div></div>
+    <div class="kpi"><div class="label">Volume total operado</div><div class="value">${fmt(d.trades.volume)}</div></div>
+    <div class="kpi"><div class="label">Operações fechadas</div><div class="value">${d.trades.total}</div></div>
+    <div class="kpi"><div class="label">Taxa acerto geral</div><div class="value">${d.trades.win_rate}%</div></div>
+  `;
+  document.getElementById('depFlag').innerHTML = d.pending_deposits ? `<span class="flag">${d.pending_deposits}</span>` : '';
+  document.getElementById('wdFlag').innerHTML  = d.pending_withdrawals ? `<span class="flag">${d.pending_withdrawals}</span>` : '';
+}
+
+// ───────────────────── TABS
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  ({ deposits: loadDeposits, withdrawals: loadWithdrawals, users: loadUsers, trades: loadTrades, logs: loadLogs })[name]?.();
+}
+
+// ───────────────────── DEPÓSITOS
+async function loadDeposits() {
+  const status = document.getElementById('depFilter').value;
+  const url = '/api/admin/deposits' + (status ? '?status=' + status : '');
+  const r = await fetch(url);
+  const list = await r.json();
+  if (!list.length) { document.getElementById('depList').innerHTML = '<div class="empty">Nenhum depósito.</div>'; return; }
+  document.getElementById('depList').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>ID</th><th>Usuário</th><th>Valor</th><th>Método</th><th>Status</th>
+        <th>Criado</th><th>Nota do usuário</th><th>Ações</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(d => `
+          <tr>
+            <td class="mono">#${d.id}</td>
+            <td>${escapeHtml(d.user_name)}<br><span style="color:var(--steel);font-size:11px">${escapeHtml(d.user_email)}</span></td>
+            <td class="mono">${fmt(d.amount)}</td>
+            <td>${d.method}</td>
+            <td><span class="status-badge ${d.status}">${d.status}</span></td>
+            <td>${fmtDate(d.created_at)}</td>
+            <td style="font-size:11px;max-width:200px">${escapeHtml(d.user_note || '—')}</td>
+            <td class="row-actions">
+              ${d.status === 'user_confirmed' || d.status === 'awaiting_payment'
+                ? `<button class="btn green" onclick="approveDep(${d.id}, ${d.amount})">Aprovar</button>
+                   <button class="btn red" onclick="rejectDep(${d.id})">Rejeitar</button>` : ''}
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function approveDep(id, amount) {
+  openModal({
+    title: `Aprovar depósito #${id}`,
+    body: `<p style="color:var(--mist);font-size:13px;line-height:1.6">Vai creditar <strong>${fmt(amount)}</strong> no saldo real do usuário. Confirma?</p>`,
+    onConfirm: async () => {
+      const r = await fetch(`/api/admin/deposits/${id}/approve`, { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error);
+      closeModal(); await loadOverview(); await loadDeposits();
+    }
+  });
+}
+function rejectDep(id) {
+  openModal({
+    title: `Rejeitar depósito #${id}`,
+    body: `<div class="field"><label>Motivo</label><textarea id="rejNote" placeholder="Pagamento não localizado..."></textarea></div>`,
+    onConfirm: async () => {
+      const note = document.getElementById('rejNote').value;
+      const r = await fetch(`/api/admin/deposits/${id}/reject`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ note })
+      });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error);
+      closeModal(); await loadOverview(); await loadDeposits();
+    }
+  });
+}
+
+// ───────────────────── SAQUES
+async function loadWithdrawals() {
+  const status = document.getElementById('wdFilter').value;
+  const url = '/api/admin/withdrawals' + (status ? '?status=' + status : '');
+  const r = await fetch(url);
+  const list = await r.json();
+  if (!list.length) { document.getElementById('wdList').innerHTML = '<div class="empty">Nenhum saque.</div>'; return; }
+  document.getElementById('wdList').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>ID</th><th>Usuário</th><th>Valor</th><th>Líquido</th><th>Chave PIX</th>
+        <th>Status</th><th>Criado</th><th>Ações</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(w => `
+          <tr>
+            <td class="mono">#${w.id}</td>
+            <td>${escapeHtml(w.user_name)}<br><span style="color:var(--steel);font-size:11px">${escapeHtml(w.user_email)}</span></td>
+            <td class="mono">${fmt(w.amount)}</td>
+            <td class="mono" style="color:var(--green)">${fmt(w.net_amount)}</td>
+            <td style="font-size:11px">${w.pix_key_type}<br><code style="font-family:var(--mono);font-size:11px">${escapeHtml(w.pix_key)}</code></td>
+            <td><span class="status-badge ${w.status}">${w.status}</span></td>
+            <td>${fmtDate(w.created_at)}</td>
+            <td class="row-actions">
+              ${w.status === 'pending' ? `
+                <button class="btn green" onclick="approveWd(${w.id}, ${w.net_amount})">Marcar como pago</button>
+                <button class="btn red" onclick="rejectWd(${w.id})">Rejeitar</button>` : ''}
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+function approveWd(id, net) {
+  openModal({
+    title: `Marcar saque #${id} como pago`,
+    body: `<p style="color:var(--mist);font-size:13px;line-height:1.6">Confirma que você já enviou <strong>${fmt(net)}</strong> via PIX para o usuário?</p>`,
+    onConfirm: async () => {
+      const r = await fetch(`/api/admin/withdrawals/${id}/approve`, { method: 'POST' });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error);
+      closeModal(); await loadOverview(); await loadWithdrawals();
+    }
+  });
+}
+function rejectWd(id) {
+  openModal({
+    title: `Rejeitar saque #${id}`,
+    body: `<p style="color:var(--mist);font-size:13px;margin-bottom:10px">O valor será estornado para o saldo do usuário.</p>
+           <div class="field"><label>Motivo</label><textarea id="rejWdNote"></textarea></div>`,
+    onConfirm: async () => {
+      const note = document.getElementById('rejWdNote').value;
+      const r = await fetch(`/api/admin/withdrawals/${id}/reject`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ note })
+      });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error);
+      closeModal(); await loadOverview(); await loadWithdrawals();
+    }
+  });
+}
+
+// ───────────────────── USUÁRIOS
+async function loadUsers() {
+  const r = await fetch('/api/admin/users');
+  const d = await r.json();
+  if (!d.users?.length) { document.getElementById('userList').innerHTML = '<div class="empty">Nenhum usuário.</div>'; return; }
+  document.getElementById('userList').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>ID</th><th>Nome</th><th>E-mail</th><th>Saldo Real</th><th>Saldo Demo</th>
+        <th>AML</th><th>KYC</th><th>Status</th><th>Criado</th><th>Ações</th>
+      </tr></thead>
+      <tbody>
+        ${d.users.map(u => {
+          const aml = u.aml || {};
+          const amlBadge = aml.net_deposit === 0
+            ? '<span style="color:var(--steel);font-size:11px">—</span>'
+            : aml.released
+              ? `<span class="status-badge paid">Liberado</span>`
+              : `<span class="status-badge pending">${aml.progress_pct}%</span><br><span style="font-size:10px;color:var(--steel)">${fmt(aml.operated_volume)}/${fmt(aml.required_volume)}</span>`;
+          return `
+          <tr>
+            <td class="mono">#${u.id}</td>
+            <td>${escapeHtml(u.name)}${u.is_admin ? ' <span class="flag">ADMIN</span>' : ''}</td>
+            <td>${escapeHtml(u.email)}</td>
+            <td class="mono">${fmt(u.balance_real)}</td>
+            <td class="mono" style="color:var(--steel)">${fmt(u.balance_demo)}</td>
+            <td>${amlBadge}</td>
+            <td><span class="status-badge ${u.kyc_status}">${u.kyc_status}</span></td>
+            <td>${u.is_blocked ? '<span style="color:var(--red)">Bloqueado</span>' : 'Ativo'}</td>
+            <td>${fmtDate(u.created_at)}</td>
+            <td class="row-actions">
+              <button class="btn ghost" onclick="editBalance(${u.id}, ${u.balance_real})">$ Editar</button>
+              ${u.is_admin ? '' : `<button class="btn ${u.is_blocked ? 'green' : 'red'}" onclick="toggleBlock(${u.id}, ${!u.is_blocked})">${u.is_blocked ? 'Desbloquear' : 'Bloquear'}</button>`}
+            </td>
+          </tr>
+        `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+function editBalance(id, current) {
+  openModal({
+    title: `Editar saldo do usuário #${id}`,
+    body: `
+      <div class="field"><label>Tipo</label>
+        <select id="balField">
+          <option value="balance_real">Saldo Real</option>
+          <option value="balance_demo">Saldo Demo</option>
+        </select>
+      </div>
+      <div class="field"><label>Novo valor (atual: ${fmt(current)})</label>
+        <input type="number" id="balValue" step="0.01" value="${current}">
+      </div>
+    `,
+    onConfirm: async () => {
+      const field = document.getElementById('balField').value;
+      const new_value = parseFloat(document.getElementById('balValue').value);
+      const r = await fetch(`/api/admin/users/${id}/balance`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ field, new_value })
+      });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error);
+      closeModal(); await loadUsers(); await loadOverview();
+    }
+  });
+}
+async function toggleBlock(id, block) {
+  if (!confirm(block ? 'Bloquear este usuário?' : 'Desbloquear este usuário?')) return;
+  await fetch(`/api/admin/users/${id}/block`, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ block })
+  });
+  await loadUsers();
+}
+
+// ───────────────────── TRADES
+async function loadTrades() {
+  const r = await fetch('/api/admin/trades');
+  const list = await r.json();
+  if (!list.length) { document.getElementById('tradeList').innerHTML = '<div class="empty">Nenhuma operação.</div>'; return; }
+  document.getElementById('tradeList').innerHTML = `
+    <table>
+      <thead><tr><th>ID</th><th>Usuário</th><th>Ativo</th><th>Direção</th><th>Valor</th><th>Resultado</th><th>Lucro</th><th>Modo</th><th>Quando</th></tr></thead>
+      <tbody>
+        ${list.map(t => `
+          <tr>
+            <td class="mono">#${t.id}</td>
+            <td>${escapeHtml(t.user_name)}</td>
+            <td>${escapeHtml(t.asset)}</td>
+            <td>${t.direction.toUpperCase()}</td>
+            <td class="mono">${fmt(t.amount)}</td>
+            <td><span class="status-badge ${t.result === 'win' ? 'paid' : t.result === 'loss' ? 'rejected' : 'pending'}">${t.result || 'pending'}</span></td>
+            <td class="mono" style="color:${t.profit > 0 ? 'var(--green)' : t.profit < 0 ? 'var(--red)' : 'var(--steel)'}">${t.profit ? fmt(t.profit) : '—'}</td>
+            <td>${t.is_demo ? 'DEMO' : 'REAL'}</td>
+            <td>${fmtDate(t.created_at)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// ───────────────────── LOGS
+async function loadLogs() {
+  const r = await fetch('/api/admin/logs');
+  const list = await r.json();
+  if (!list.length) { document.getElementById('logList').innerHTML = '<div class="empty">Sem logs ainda.</div>'; return; }
+  document.getElementById('logList').innerHTML = `
+    <table>
+      <thead><tr><th>Quando</th><th>Admin</th><th>Ação</th><th>Alvo</th><th>Detalhes</th></tr></thead>
+      <tbody>
+        ${list.map(l => `
+          <tr>
+            <td>${fmtDate(l.created_at)}</td>
+            <td>${escapeHtml(l.admin_name)}</td>
+            <td><code style="font-size:11px">${escapeHtml(l.action)}</code></td>
+            <td>${l.target_type ? `${l.target_type}#${l.target_id}` : '—'}</td>
+            <td style="font-family:var(--mono);font-size:11px;color:var(--steel)">${escapeHtml(l.details)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// ───────────────────── MODAL
+let modalCb = null;
+function openModal({ title, body, onConfirm }) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  modalCb = onConfirm;
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('show');
+  modalCb = null;
+}
+document.getElementById('modalConfirm').addEventListener('click', () => { if (modalCb) modalCb(); });
+document.getElementById('modalBg').addEventListener('click', (e) => { if (e.target.id === 'modalBg') closeModal(); });
+
+init();
+</script>
+<script src="/assets/support-widget.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transparência — Donk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="/assets/i18n.js" defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#070A12;--surface:#0F1220;--card:#161929;--border:#252A3D;--white:#fff;--mist:#B8BECC;--steel:#6B7280;--blue:#3B82F6;--green:#10B981;--red:#EF4444;--yellow:#F59E0B;--font:'DM Sans',system-ui,sans-serif;--mono:'Space Mono',monospace}
+body{font-family:var(--font);background:var(--bg);color:var(--mist);min-height:100vh}
+
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-mark{width:32px;height:32px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;color:#fff;font-size:15px}
+.logo-text{font-weight:800;font-size:18px;color:var(--white)}
+.logo-text span{color:var(--blue)}
+.back{color:var(--mist);text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--white);border-color:var(--blue)}
+
+.container{max-width:960px;margin:40px auto;padding:0 20px}
+.hero-title{font-size:32px;color:var(--white);font-weight:800;margin-bottom:8px;letter-spacing:-1px}
+.hero-sub{color:var(--steel);font-size:16px;margin-bottom:32px;line-height:1.5;max-width:600px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:30px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue)}
+.kpi-card.green::before{background:var(--green)}
+.kpi-card.yellow::before{background:var(--yellow)}
+.kpi-label{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px}
+.kpi-value{font-family:var(--mono);font-size:30px;font-weight:800;color:var(--white);letter-spacing:-.5px}
+.kpi-value.big{font-size:38px}
+.kpi-value.green{color:var(--green);text-shadow:0 0 24px rgba(16,185,129,.35)}
+.kpi-hint{font-size:11px;color:var(--steel);margin-top:6px}
+
+.big-promise{background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(59,130,246,.08));
+  border:1px solid rgba(16,185,129,.25);border-radius:18px;padding:30px;margin-bottom:30px;text-align:center}
+.bp-rate{font-family:var(--mono);font-size:64px;font-weight:800;color:var(--green);
+  text-shadow:0 0 40px rgba(16,185,129,.45);letter-spacing:-2px;line-height:1}
+.bp-title{font-size:18px;color:var(--white);font-weight:700;margin-top:6px;letter-spacing:-.3px}
+.bp-sub{color:var(--steel);font-size:13px;margin-top:6px;max-width:500px;margin-left:auto;margin-right:auto;line-height:1.5}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:18px}
+.section h2{color:var(--white);font-size:18px;font-weight:700;margin-bottom:14px;letter-spacing:-.3px}
+.section p{color:var(--mist);font-size:14px;line-height:1.7;margin-bottom:10px}
+.section ul{margin-left:20px;line-height:1.9;color:var(--mist);font-size:14px}
+.section strong{color:var(--white)}
+.section .note{color:var(--steel);font-size:12px;margin-top:10px;font-style:italic}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.compare-col{padding:18px;border-radius:12px;background:var(--card)}
+.compare-col h3{font-size:13px;color:var(--white);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.compare-col.bad{border-left:3px solid var(--red)}
+.compare-col.good{border-left:3px solid var(--green)}
+.compare-item{padding:6px 0;font-size:13px;display:flex;align-items:flex-start;gap:6px;line-height:1.45}
+.compare-item .x{color:var(--red);font-weight:700;flex-shrink:0}
+.compare-item .v{color:var(--green);font-weight:700;flex-shrink:0}
+
+.update-time{text-align:center;color:var(--steel);font-size:11px;margin-top:20px;font-family:var(--mono)}
+
+.cta{display:flex;gap:10px;margin-top:24px;justify-content:center;flex-wrap:wrap}
+.btn{padding:13px 22px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;transition:all .2s;display:inline-block}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:#1D4ED8;transform:translateY(-1px)}
+.btn.outline{background:transparent;color:var(--mist);border:1px solid var(--border)}
+.btn.outline:hover{border-color:var(--blue);color:var(--blue)}
+
+@media(max-width:600px){
+  .hero-title{font-size:24px}
+  .bp-rate{font-size:48px}
+  .compare{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/" class="logo"><div class="logo-mark">D</div><div class="logo-text">Donk<span>.</span></div></a>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button data-i18n-toggle style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);color:#A5ADC2;font-family:'Space Mono',monospace;font-weight:800;font-size:11px;letter-spacing:.5px;padding:7px 11px;border-radius:8px;cursor:pointer;min-width:42px;transition:all .2s">EN</button>
+    <a href="/" class="back">← Início</a>
+  </div>
+</div>
+
+<div class="container">
+  <h1 class="hero-title">Transparência total</h1>
+  <p class="hero-sub">
+    Aqui você vê o que outras corretoras escondem. Quantos saques pagamos,
+    qual foi o tempo médio, quanto operamos. Atualizado em tempo real.
+  </p>
+
+  <div class="big-promise">
+    <div class="bp-rate" id="payRate">—</div>
+    <div class="bp-title">dos saques solicitados foram pagos ou aprovados</div>
+    <div class="bp-sub">
+      Esse número não é manipulado nem maquiado. Vem direto do banco de dados
+      da plataforma e atualiza em tempo real. Se um dia cair, você vai ver.
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-label">Saques pagos</div>
+      <div class="kpi-value green big" id="paidCount">—</div>
+      <div class="kpi-hint">solicitações que viraram PIX na conta</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total já pago</div>
+      <div class="kpi-value" id="paidAmount">—</div>
+      <div class="kpi-hint">soma em reais já transferida</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">Tempo médio de saque</div>
+      <div class="kpi-value" id="avgHours">—</div>
+      <div class="kpi-hint">desde a solicitação até o PIX cair</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Usuários cadastrados</div>
+      <div class="kpi-value" id="userCount">—</div>
+      <div class="kpi-hint">traders na plataforma</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Operações nas últimas 24h</div>
+      <div class="kpi-value" id="trades24h">—</div>
+      <div class="kpi-hint">trades fechados (win + loss)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Volume total operado</div>
+      <div class="kpi-value" id="totalVolume">—</div>
+      <div class="kpi-hint">desde o início</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Por que mostramos isso?</h2>
+    <p>
+      A maior reclamação contra corretoras de opções binárias no Brasil é
+      <strong>"não paga saque"</strong>. Procure no Reclame Aqui — você vai
+      ver milhares de relatos de pessoas que ganharam, pediram saque, e o
+      dinheiro nunca chegou.
+    </p>
+    <p>
+      A Donk faz o oposto: o número aí em cima é nosso compromisso público.
+      Se um dia ele cair, todo mundo vê. Não tem como esconder.
+    </p>
+    <p class="note">
+      Nota: rejeições legítimas (chave PIX inválida, suspeita de fraude, etc.)
+      entram no cálculo. Mesmo assim, mantemos taxa de pagamento alta porque
+      validamos os dados antes do cliente solicitar.
+    </p>
+  </div>
+
+  <div class="compare">
+    <div class="compare-col bad">
+      <h3>❌ Corretora pegadinha</h3>
+      <div class="compare-item"><span class="x">✗</span> Rollover de 30× pra sacar bônus</div>
+      <div class="compare-item"><span class="x">✗</span> Saque demora 7 a 30 dias</div>
+      <div class="compare-item"><span class="x">✗</span> Suporte por chat genérico que enrola</div>
+      <div class="compare-item"><span class="x">✗</span> "Sua conta foi bloqueada por suspeita"</div>
+      <div class="compare-item"><span class="x">✗</span> Esconde números reais da operação</div>
+      <div class="compare-item"><span class="x">✗</span> Manipula gráfico nos últimos segundos</div>
+      <div class="compare-item"><span class="x">✗</span> Anúncios de carros e relógios</div>
+    </div>
+    <div class="compare-col good">
+      <h3>✅ Donk</h3>
+      <div class="compare-item"><span class="v">✓</span> Apenas requisito AML 3× (anti-lavagem)</div>
+      <div class="compare-item"><span class="v">✓</span> Saque processado em até 24h</div>
+      <div class="compare-item"><span class="v">✓</span> WhatsApp direto com o dono da plataforma</div>
+      <div class="compare-item"><span class="v">✓</span> Sem bloqueio arbitrário, sem desculpas</div>
+      <div class="compare-item"><span class="v">✓</span> Painel público com KPIs em tempo real</div>
+      <div class="compare-item"><span class="v">✓</span> Preços simulados de forma justa, sem viés</div>
+      <div class="compare-item"><span class="v">✓</span> Sem influencer ostentação</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Como o saque funciona</h2>
+    <ol style="margin-left:20px;line-height:2;font-size:14px;color:var(--mist)">
+      <li>Você solicita o saque em <strong>/withdraw</strong></li>
+      <li>O valor sai do seu saldo na hora (anti-fraude)</li>
+      <li>A equipe (hoje, o dono) verifica e envia o PIX manualmente</li>
+      <li>Se aprovado → status muda pra "Pago"</li>
+      <li>Se rejeitado por algum motivo → o valor é estornado automaticamente</li>
+    </ol>
+    <p style="margin-top:14px">
+      <strong>Regra anti-lavagem:</strong> você precisa ter operado volume ≥ 3× seus depósitos antes do primeiro saque. Isso protege a plataforma de uso indevido — e é <strong>10× menor</strong> que o rollover típico da indústria. Veja seu progresso em <a href="/profile" style="color:var(--blue)">/profile</a>.
+    </p>
+  </div>
+
+  <div class="section">
+    <h2>Aviso de risco</h2>
+    <p>
+      Opções binárias são produto de <strong>alto risco</strong>. Você pode
+      perder todo o capital investido. Esse mercado <strong>não é regulamentado</strong>
+      pela CVM no Brasil — opere com responsabilidade e nunca invista o que não
+      pode perder. Use a conta DEMO até dominar antes de partir pro REAL.
+    </p>
+    <p class="note">
+      Estatísticas de mercado mostram que ~85% dos iniciantes em opções
+      binárias perdem dinheiro nos primeiros 6 meses. Estude antes.
+    </p>
+  </div>
+
+  <div class="cta">
+    <a href="/register" class="btn primary">Criar conta grátis</a>
+    <a href="/support" class="btn outline">Falar com o suporte</a>
+  </div>
+
+  <div class="update-time" id="updatedAt">Carregando...</div>
+</div>
+
+<script>
+async function carregar() {
+  try {
+    const r = await fetch('/api/stats/public');
+    const d = await r.json();
+
+    document.getElementById('payRate').textContent = d.withdrawals.payment_rate + '%';
+    document.getElementById('paidCount').textContent = d.withdrawals.paid.toLocaleString('pt-BR');
+    document.getElementById('paidAmount').textContent = 'R$ ' + d.withdrawals.total_paid_amount.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    document.getElementById('avgHours').textContent = d.withdrawals.avg_hours !== null
+      ? d.withdrawals.avg_hours + 'h'
+      : '—';
+    document.getElementById('userCount').textContent = d.users.toLocaleString('pt-BR');
+    document.getElementById('trades24h').textContent = d.trades_24h.toLocaleString('pt-BR');
+    document.getElementById('totalVolume').textContent = 'R$ ' + d.total_volume.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+    const dt = new Date(d.updated_at);
+    document.getElementById('updatedAt').textContent = 'Atualizado em ' + dt.toLocaleString('pt-BR');
+  } catch (e) {
+    document.getElementById('updatedAt').textContent = 'Erro ao carregar estatísticas';
+  }
+}
+carregar();
+setInterval(carregar, 30000);
+</script>
+<script src="/assets/support-widget.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Depositar — Donk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="/assets/i18n.js" defer></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04060F;--bg-2:#080B1A;--surface:rgba(255,255,255,.04);--surface-2:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.08);--border-bright:rgba(255,255,255,.16);
+  --text:#F4F6FB;--text-dim:#A5ADC2;--text-faint:#5C6480;
+  --blue:#3B82F6;--blue-light:#60A5FA;--green:#00D68F;--red:#FF4D6A;--gold:#FFB547;
+  --font:'Sora',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100vh;padding-bottom:60px;
+  -webkit-font-smoothing:antialiased;
+}
+.bg-aura{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(59,130,246,.12),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 90%,rgba(0,214,143,.06),transparent 70%),
+    var(--bg);
+}
+
+/* TOPBAR */
+.topbar{
+  background:rgba(4,6,15,.85);backdrop-filter:blur(20px) saturate(1.4);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:10;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;color:#fff;font-size:15px;
+  box-shadow:0 0 16px rgba(59,130,246,.4);
+}
+.logo-text{font-weight:700;font-size:18px;color:var(--text)}
+.logo-text span{color:var(--blue-light)}
+.back{
+  color:var(--text-dim);text-decoration:none;font-size:13px;
+  padding:8px 14px;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface);transition:all .2s;
+}
+.back:hover{border-color:var(--blue);color:var(--blue-light)}
+
+/* CONTAINER */
+.container{max-width:780px;margin:32px auto;padding:0 20px}
+h1{font-size:28px;color:var(--text);font-weight:700;margin-bottom:6px;letter-spacing:-1px}
+h1 .acc{
+  background:linear-gradient(120deg,var(--blue-light),var(--green));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.subtitle{color:var(--text-dim);font-size:14px;margin-bottom:28px}
+
+/* CARDS */
+.card{
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+  border:1px solid var(--border-bright);
+  border-radius:18px;padding:28px;margin-bottom:18px;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  box-shadow:0 12px 40px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.card-title{
+  font-size:12px;font-weight:700;color:var(--text);
+  margin-bottom:18px;letter-spacing:1.5px;text-transform:uppercase;
+  display:flex;align-items:center;gap:10px;
+}
+.card-title .step-num{
+  width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  color:#fff;font-family:var(--mono);font-size:11px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 12px rgba(59,130,246,.4);
+}
+
+/* AMOUNT INPUT */
+.amount-wrap{
+  display:flex;align-items:center;
+  background:rgba(0,0,0,.3);border:1.5px solid var(--border);
+  border-radius:14px;overflow:hidden;margin-bottom:16px;
+  transition:border-color .2s,background .2s;
+}
+.amount-wrap:focus-within{border-color:var(--blue);background:rgba(59,130,246,.06)}
+.amount-wrap .prefix{
+  padding:0 18px;color:var(--text-faint);
+  font-family:var(--mono);font-size:18px;font-weight:700;
+}
+.amount-wrap input{
+  flex:1;background:transparent;border:none;
+  color:var(--text);font-family:var(--mono);
+  font-size:26px;font-weight:700;padding:18px 8px;outline:none;
+}
+.amount-wrap input::placeholder{color:var(--text-faint)}
+
+.quick-btns{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
+.quick-btn{
+  padding:11px;background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--text-dim);font-size:13px;font-weight:600;
+  font-family:var(--font);cursor:pointer;transition:all .2s;
+}
+.quick-btn:hover{border-color:var(--blue);color:var(--blue-light);background:rgba(59,130,246,.06)}
+.quick-btn.active{
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  color:#fff;border-color:transparent;
+  box-shadow:0 4px 16px rgba(59,130,246,.4);
+}
+
+/* BUTTONS */
+.btn-primary{
+  width:100%;padding:15px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  color:#fff;font-size:15px;font-weight:700;font-family:var(--font);
+  cursor:pointer;letter-spacing:.4px;
+  box-shadow:0 8px 24px rgba(59,130,246,.4),inset 0 1px 0 rgba(255,255,255,.2);
+  position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;
+}
+.btn-primary::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.25) 50%,transparent 70%);
+  transform:translateX(-100%);transition:transform .6s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(59,130,246,.5)}
+.btn-primary:hover::before{transform:translateX(100%)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;background:var(--surface-2);box-shadow:none}
+.btn-secondary{
+  width:100%;padding:13px;background:transparent;color:var(--text-dim);
+  border:1px solid var(--border-bright);border-radius:10px;
+  font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);
+  transition:all .2s;
+}
+.btn-secondary:hover{border-color:var(--blue);color:var(--blue-light);background:rgba(59,130,246,.05)}
+
+/* QR */
+.qr-wrap{
+  display:flex;flex-direction:column;align-items:center;
+  padding:28px;background:#fff;border-radius:18px;
+  margin-bottom:20px;
+  box-shadow:0 0 60px rgba(59,130,246,.2);
+}
+.qr-wrap img{width:240px;height:240px;display:block;border-radius:8px}
+.qr-amount{
+  margin-top:18px;font-family:var(--mono);font-size:28px;font-weight:700;
+  color:#0F1830;letter-spacing:-.5px;
+}
+
+/* STEPS */
+.steps{
+  background:rgba(0,0,0,.3);border:1px solid var(--border);
+  border-radius:12px;padding:20px;margin-bottom:18px;
+}
+.steps ol{margin-left:22px;line-height:1.9;font-size:14px;color:var(--text-dim)}
+.steps strong{color:var(--text)}
+
+/* COUNTDOWN */
+.countdown{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:16px;background:rgba(255,181,71,.06);
+  border:1px solid rgba(255,181,71,.25);border-radius:12px;
+  margin-bottom:16px;font-size:14px;color:var(--text-dim);
+}
+.countdown .val{
+  font-family:var(--mono);font-weight:700;color:var(--gold);
+  font-size:20px;letter-spacing:-.5px;
+}
+.countdown.ready{background:rgba(0,214,143,.06);border-color:rgba(0,214,143,.3)}
+.countdown.ready .val{color:var(--green)}
+
+/* CONFIRM AMOUNT */
+.confirm-box{
+  background:rgba(255,181,71,.06);border:2px solid rgba(255,181,71,.4);
+  border-radius:12px;padding:18px;margin-bottom:14px;
+}
+.confirm-box label{
+  display:block;font-size:11px;color:var(--gold);
+  text-transform:uppercase;letter-spacing:1.4px;
+  margin-bottom:8px;font-weight:700;
+}
+.confirm-box input{
+  width:100%;background:transparent;border:none;
+  color:var(--text);font-family:var(--mono);
+  font-size:22px;font-weight:700;outline:none;
+}
+
+/* ALERTS */
+.alert{
+  padding:13px 16px;border-radius:12px;
+  font-size:13px;margin-bottom:14px;line-height:1.6;
+}
+.alert.warn{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.3);color:#ffd485}
+.alert.info{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.25);color:var(--text-dim)}
+.alert.success{background:rgba(0,214,143,.08);border:1px solid rgba(0,214,143,.3);color:#5fe5b8}
+.alert.error{background:rgba(255,77,106,.08);border:1px solid rgba(255,77,106,.3);color:#ff8fa3}
+
+/* HISTORY */
+.history-item{
+  display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;
+  padding:14px 0;border-bottom:1px solid var(--border);font-size:13px;
+}
+.history-item:last-child{border:none}
+.history-item .amount{font-family:var(--mono);font-weight:700;color:var(--text)}
+.status-badge{
+  font-size:10px;padding:4px 12px;border-radius:50px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.status-badge.awaiting_payment{background:rgba(255,181,71,.15);color:var(--gold)}
+.status-badge.user_confirmed{background:rgba(59,130,246,.15);color:var(--blue-light)}
+.status-badge.paid{background:rgba(0,214,143,.15);color:var(--green)}
+.status-badge.rejected,.status-badge.expired{background:rgba(255,77,106,.15);color:var(--red)}
+
+@media(max-width:600px){
+  .quick-btns{grid-template-columns:repeat(3,1fr)}
+  h1{font-size:24px}
+}
+
+.lang-btn-inline{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);
+  color:#A5ADC2;font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-weight:800;font-size:11px;letter-spacing:.5px;
+  padding:7px 11px;border-radius:8px;cursor:pointer;min-width:42px;
+  transition:all .2s;
+}
+.lang-btn-inline:hover{border-color:#3B82F6;color:#60A5FA}
+</style>
+</head>
+<body>
+
+<div class="bg-aura"></div>
+
+<div class="topbar">
+  <a href="/" class="logo">
+    <div class="logo-mark">D</div>
+    <div class="logo-text">Donk<span>.</span></div>
+  </a>
+  <button class="lang-btn-inline" data-i18n-toggle title="Trocar idioma">EN</button>
+  <a href="/trade" class="back" data-i18n="deposit.back_to_trade">← Voltar ao trading</a>
+</div>
+
+<div class="container">
+  <h1><span data-i18n="common.deposit">Depositar</span> via <span class="acc">PIX</span></h1>
+  <p class="subtitle" data-i18n="deposit.subtitle">Depósito mínimo R$ 10 · Máximo R$ 5.000 · Crédito após confirmação manual</p>
+
+  <!-- STEP 1: ESCOLHER VALOR -->
+  <div class="card" id="stepAmount">
+    <div class="card-title"><span class="step-num">1</span> <span data-i18n="deposit.step1">Escolha o valor</span></div>
+    <div class="amount-wrap">
+      <span class="prefix">R$</span>
+      <input type="number" id="amountInput" placeholder="0,00" min="10" max="5000" step="1">
+    </div>
+    <div class="quick-btns" id="quickBtns">
+      <button class="quick-btn" data-val="10">R$ 10</button>
+      <button class="quick-btn" data-val="50">R$ 50</button>
+      <button class="quick-btn" data-val="100">R$ 100</button>
+      <button class="quick-btn" data-val="500">R$ 500</button>
+      <button class="quick-btn" data-val="1000">R$ 1000</button>
+    </div>
+    <button class="btn-primary" onclick="createDeposit()" id="createBtn" data-i18n="deposit.generate">Gerar PIX</button>
+  </div>
+
+  <!-- STEP 2: QR CODE -->
+  <div class="card" id="stepQr" style="display:none">
+    <div class="card-title"><span class="step-num">2</span> <span data-i18n="deposit.step2">Pague via PIX</span></div>
+
+    <div class="alert info">
+      <span data-i18n="deposit.alert_info">⚠️ Use o app do seu banco pra escanear o QR Code abaixo. Pague o valor exatamente.</span> <strong id="payAmount">R$ 0,00</strong>
+    </div>
+
+    <div class="qr-wrap">
+      <img src="/assets/pix-qr.jpeg" alt="PIX QR Code">
+      <div class="qr-amount" id="qrAmount">R$ 0,00</div>
+    </div>
+
+    <div class="steps">
+      <ol>
+        <li data-i18n="deposit.step_open">Abra o app do seu banco</li>
+        <li data-i18n="deposit.step_pix">Escolha PIX → Pagar com QR Code</li>
+        <li data-i18n="deposit.step_scan">Escaneie o código acima</li>
+        <li data-i18n="deposit.step_check">Confira o valor e finalize o pagamento</li>
+        <li data-i18n="deposit.step_back">Volte aqui e clique em "Já paguei"</li>
+      </ol>
+    </div>
+
+    <div class="countdown" id="countdown">
+      <span data-i18n="deposit.available_in">Disponível para confirmar em</span>
+      <span class="val" id="countdownVal">60s</span>
+    </div>
+
+    <div class="confirm-box" style="display:none" id="confirmBox">
+      <label data-i18n="deposit.declare_label">Confirme o valor que você pagou (R$)</label>
+      <input type="number" id="declaredAmount" data-i18n-ph="deposit.declare_ph" placeholder="Ex: 50,00" step="0.01">
+    </div>
+
+    <button class="btn-primary" id="confirmBtn" onclick="confirmPaid()" disabled data-i18n="deposit.already_paid">Já paguei</button>
+    <div style="height:10px"></div>
+    <button class="btn-secondary" onclick="resetFlow()" data-i18n="deposit.cancel">Cancelar</button>
+  </div>
+
+  <!-- STEP 3: AGUARDANDO ADMIN -->
+  <div class="card" id="stepWaiting" style="display:none">
+    <div class="card-title"><span class="step-num">3</span> <span data-i18n="deposit.step3">Aguardando confirmação</span></div>
+    <div class="alert success" data-i18n="deposit.success_alert">
+      ✅ Pagamento informado com sucesso! Vamos verificar o recebimento e creditar seu saldo. Costuma levar alguns minutos.
+    </div>
+    <p style="font-size:13px;color:var(--text-dim);line-height:1.6;margin-bottom:18px">
+      <span data-i18n="common.deposit">Depósito</span> #<span id="depIdLabel"></span> · <span id="depAmountLabel"></span>
+    </p>
+    <a href="/trade" class="btn-primary" style="display:block;text-decoration:none;text-align:center" data-i18n="deposit.back_trade">Voltar ao trading</a>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="card">
+    <div class="card-title" data-i18n="deposit.history">Seus depósitos</div>
+    <div id="historyList"><div style="color:var(--text-faint);font-size:13px" data-i18n="common.loading">Carregando...</div></div>
+  </div>
+</div>
+
+<script>
+let currentDeposit = null;
+let countdownInterval = null;
+
+document.querySelectorAll('.quick-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.quick-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('amountInput').value = b.dataset.val;
+  });
+});
+
+async function createDeposit() {
+  const amount = parseFloat(document.getElementById('amountInput').value);
+  if (!amount || amount < 10 || amount > 5000) {
+    alert((window.t && window.t('deposit.amount_invalid')) || 'Valor inválido. Mínimo R$ 10, máximo R$ 5000.');
+    return;
+  }
+  const btn = document.getElementById('createBtn');
+  btn.disabled = true; btn.textContent = (window.t && window.t('deposit.generating')) || 'Gerando...';
+  try {
+    const res = await fetch('/api/deposit/create', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ amount })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    currentDeposit = data;
+    showQrStep(amount, data.confirm_wait_seconds || 60);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = (window.t && window.t('deposit.generate')) || 'Gerar PIX';
+  }
+}
+
+function showQrStep(amount, waitSec) {
+  document.getElementById('stepAmount').style.display = 'none';
+  document.getElementById('stepQr').style.display = 'block';
+  const formatted = 'R$ ' + amount.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('payAmount').textContent = formatted;
+  document.getElementById('qrAmount').textContent = formatted;
+
+  let remaining = waitSec;
+  const cdEl = document.getElementById('countdown');
+  const cdVal = document.getElementById('countdownVal');
+  cdEl.classList.remove('ready');
+  cdVal.textContent = remaining + 's';
+  if (countdownInterval) clearInterval(countdownInterval);
+  countdownInterval = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) {
+      clearInterval(countdownInterval);
+      cdVal.textContent = 'Pode confirmar!';
+      cdEl.classList.add('ready');
+      document.getElementById('confirmBox').style.display = 'block';
+      document.getElementById('confirmBtn').disabled = false;
+    } else {
+      cdVal.textContent = remaining + 's';
+    }
+  }, 1000);
+}
+
+async function confirmPaid() {
+  if (!currentDeposit) return;
+  const declared = parseFloat(document.getElementById('declaredAmount').value);
+  if (!declared) { alert('Confirme o valor que você pagou.'); return; }
+  const btn = document.getElementById('confirmBtn');
+  btn.disabled = true; btn.textContent = 'Confirmando...';
+  try {
+    const res = await fetch(`/api/deposit/${currentDeposit.deposit_id}/confirm`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ declared_amount: declared })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    showWaitingStep();
+  } catch (err) {
+    alert(err.message);
+    btn.disabled = false;
+    btn.textContent = 'Já paguei';
+  }
+}
+
+function showWaitingStep() {
+  document.getElementById('stepQr').style.display = 'none';
+  document.getElementById('stepWaiting').style.display = 'block';
+  document.getElementById('depIdLabel').textContent = currentDeposit.deposit_id;
+  document.getElementById('depAmountLabel').textContent =
+    'R$ ' + currentDeposit.amount.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  loadHistory();
+}
+
+function resetFlow() {
+  if (countdownInterval) clearInterval(countdownInterval);
+  document.getElementById('stepAmount').style.display = 'block';
+  document.getElementById('stepQr').style.display = 'none';
+  document.getElementById('stepWaiting').style.display = 'none';
+  currentDeposit = null;
+  loadHistory();
+}
+
+async function loadHistory() {
+  try {
+    const res = await fetch('/api/deposits');
+    const list = await res.json();
+    const root = document.getElementById('historyList');
+    if (!list.length) {
+      root.innerHTML = '<div style="color:var(--text-faint);font-size:13px">Você ainda não fez depósitos.</div>';
+      return;
+    }
+    root.innerHTML = list.map(d => {
+      const date = new Date(d.created_at.replace(' ','T') + 'Z').toLocaleString('pt-BR');
+      const labelMap = {
+        awaiting_payment: 'Aguardando',
+        user_confirmed: 'Em análise',
+        paid: 'Aprovado',
+        rejected: 'Rejeitado',
+        expired: 'Expirado',
+      };
+      return `
+        <div class="history-item">
+          <div>
+            <div style="color:var(--text);font-size:13px">${date}</div>
+            <div style="color:var(--text-faint);font-size:11px;margin-top:2px">#${d.id} · ${d.method}</div>
+          </div>
+          <div class="amount">R$ ${d.amount.toFixed(2)}</div>
+          <div><span class="status-badge ${d.status}">${labelMap[d.status] || d.status}</span></div>
+        </div>
+      `;
+    }).join('');
+  } catch {}
+}
+
+loadHistory();
+fetch('/api/me').then(r => { if (!r.ok) window.location.href = '/login'; });
+</script>
+<script src="/assets/support-widget.js" defer></script>
+</body>
+</html>

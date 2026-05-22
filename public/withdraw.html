@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sacar — Donk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="/assets/i18n.js" defer></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04060F;--bg-2:#080B1A;--surface:rgba(255,255,255,.04);--surface-2:rgba(255,255,255,.07);
+  --border:rgba(255,255,255,.08);--border-bright:rgba(255,255,255,.16);
+  --text:#F4F6FB;--text-dim:#A5ADC2;--text-faint:#5C6480;
+  --blue:#3B82F6;--blue-light:#60A5FA;--green:#00D68F;--red:#FF4D6A;--gold:#FFB547;
+  --font:'Sora',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100vh;padding-bottom:60px;
+  -webkit-font-smoothing:antialiased;
+}
+.bg-aura{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(0,214,143,.1),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 90%,rgba(59,130,246,.06),transparent 70%),
+    var(--bg);
+}
+
+/* TOPBAR */
+.topbar{
+  background:rgba(4,6,15,.85);backdrop-filter:blur(20px) saturate(1.4);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border-bottom:1px solid var(--border);
+  padding:0 20px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:10;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;color:#fff;font-size:15px;
+  box-shadow:0 0 16px rgba(59,130,246,.4);
+}
+.logo-text{font-weight:700;font-size:18px;color:var(--text)}
+.logo-text span{color:var(--blue-light)}
+.back{
+  color:var(--text-dim);text-decoration:none;font-size:13px;
+  padding:8px 14px;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface);transition:all .2s;
+}
+.back:hover{border-color:var(--blue);color:var(--blue-light)}
+
+/* CONTAINER */
+.container{max-width:780px;margin:32px auto;padding:0 20px}
+h1{font-size:28px;color:var(--text);font-weight:700;margin-bottom:6px;letter-spacing:-1px}
+h1 .acc{
+  background:linear-gradient(120deg,var(--green),var(--blue-light));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.subtitle{color:var(--text-dim);font-size:14px;margin-bottom:24px}
+
+/* AML BANNER */
+.aml-banner{
+  background:linear-gradient(160deg,rgba(0,214,143,.08),rgba(0,214,143,.02));
+  border:1px solid rgba(0,214,143,.25);border-radius:18px;
+  padding:22px;margin-bottom:18px;
+  font-size:14px;color:var(--text-dim);line-height:1.7;
+}
+.aml-banner.locked{
+  background:linear-gradient(160deg,rgba(255,181,71,.08),rgba(255,181,71,.02));
+  border-color:rgba(255,181,71,.3);
+}
+.aml-banner strong{color:var(--green)}
+.aml-banner.locked strong{color:var(--gold)}
+
+.aml-bar{
+  margin-top:14px;height:10px;background:rgba(0,0,0,.3);
+  border-radius:6px;overflow:hidden;border:1px solid var(--border);
+  position:relative;
+}
+.aml-bar-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--blue),var(--green));
+  box-shadow:0 0 16px rgba(0,214,143,.4);
+  transition:width 1s cubic-bezier(.4,0,.2,1);
+  border-radius:6px;
+  position:relative;overflow:hidden;
+}
+.aml-bar-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  animation:shimmer 2s infinite;
+}
+@keyframes shimmer{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(100%)}
+}
+.aml-row{
+  display:flex;justify-content:space-between;font-size:12px;
+  margin-top:10px;font-family:var(--mono);
+}
+.aml-row .l{color:var(--text-faint)}
+.aml-row .r{color:var(--text);font-weight:700}
+.aml-hint{font-size:11px;color:var(--text-faint);margin-top:10px;line-height:1.6}
+
+/* BALANCE BANNER */
+.balance-banner{
+  background:linear-gradient(135deg,var(--blue),#1E40AF);
+  border-radius:18px;padding:26px;margin-bottom:18px;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:14px;
+  box-shadow:0 16px 40px rgba(59,130,246,.3);
+  position:relative;overflow:hidden;
+}
+.balance-banner::before{
+  content:'';position:absolute;top:-50px;right:-50px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.15),transparent 70%);
+  pointer-events:none;
+}
+.balance-banner .label{
+  font-size:11px;opacity:.9;text-transform:uppercase;
+  letter-spacing:1.4px;color:#fff;font-weight:600;
+}
+.balance-banner .value{
+  font-family:var(--mono);font-size:32px;font-weight:700;
+  color:#fff;margin-top:4px;letter-spacing:-1px;
+}
+.balance-banner .info{
+  font-size:13px;color:rgba(255,255,255,.9);
+  max-width:280px;line-height:1.5;
+}
+
+/* CARDS */
+.card{
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+  border:1px solid var(--border-bright);
+  border-radius:18px;padding:28px;margin-bottom:18px;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  box-shadow:0 12px 40px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.card-title{
+  font-size:12px;font-weight:700;color:var(--text);
+  margin-bottom:18px;letter-spacing:1.5px;text-transform:uppercase;
+}
+
+/* FIELDS */
+.field{margin-bottom:18px}
+.field label{
+  display:block;font-size:12px;color:var(--text-dim);
+  margin-bottom:8px;text-transform:uppercase;letter-spacing:1.2px;
+  font-weight:600;
+}
+.field input,.field select{
+  width:100%;background:rgba(0,0,0,.3);
+  border:1.5px solid var(--border);border-radius:12px;
+  padding:14px 16px;color:var(--text);font-size:15px;
+  font-family:var(--font);outline:none;
+  transition:border-color .2s,background .2s;
+}
+.field input::placeholder{color:var(--text-faint)}
+.field input:focus{
+  border-color:var(--blue);background:rgba(59,130,246,.06);
+  box-shadow:0 0 0 4px rgba(59,130,246,.1);
+}
+.field input.mono{font-family:var(--mono);font-size:18px;font-weight:700}
+
+.hint{font-size:11px;color:var(--text-faint);margin-top:6px;transition:color .2s}
+
+/* SUMMARY */
+.summary{
+  background:rgba(0,0,0,.3);border:1px solid var(--border);
+  border-radius:12px;padding:18px;margin-bottom:18px;
+}
+.summary-row{
+  display:flex;justify-content:space-between;padding:7px 0;font-size:14px;
+}
+.summary-row .l{color:var(--text-dim)}
+.summary-row .v{font-family:var(--mono);font-weight:700;color:var(--text)}
+.summary-row.total{
+  border-top:1px solid var(--border);
+  margin-top:10px;padding-top:14px;
+}
+.summary-row.total .v{color:var(--green);font-size:20px;letter-spacing:-.5px}
+
+/* BUTTON */
+.btn-primary{
+  width:100%;padding:15px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--green),#00b074);
+  color:#001a14;font-size:15px;font-weight:700;font-family:var(--font);
+  cursor:pointer;letter-spacing:.4px;
+  box-shadow:0 8px 24px rgba(0,214,143,.4),inset 0 1px 0 rgba(255,255,255,.2);
+  position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;
+}
+.btn-primary::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%);
+  transform:translateX(-100%);transition:transform .6s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,214,143,.5)}
+.btn-primary:hover::before{transform:translateX(100%)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;background:var(--surface-2);color:var(--text-faint);box-shadow:none}
+
+/* ALERTS */
+.alert{padding:13px 16px;border-radius:12px;font-size:13px;margin-bottom:14px;line-height:1.6}
+.alert.warn{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.3);color:#ffd485}
+.alert.info{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.25);color:var(--text-dim)}
+.alert.success{background:rgba(0,214,143,.08);border:1px solid rgba(0,214,143,.3);color:#5fe5b8}
+.alert.error{background:rgba(255,77,106,.08);border:1px solid rgba(255,77,106,.3);color:#ff8fa3}
+
+/* HISTORY */
+.history-item{
+  display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;
+  padding:14px 0;border-bottom:1px solid var(--border);font-size:13px;
+}
+.history-item:last-child{border:none}
+.history-item .amount{font-family:var(--mono);font-weight:700;color:var(--text)}
+.history-item .note{font-size:11px;color:var(--red);margin-top:4px}
+.status-badge{
+  font-size:10px;padding:4px 12px;border-radius:50px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.status-badge.pending{background:rgba(255,181,71,.15);color:var(--gold)}
+.status-badge.approved,.status-badge.paid{background:rgba(0,214,143,.15);color:var(--green)}
+.status-badge.rejected{background:rgba(255,77,106,.15);color:var(--red)}
+
+@media(max-width:600px){
+  h1{font-size:24px}
+  .balance-banner .value{font-size:24px}
+}
+
+.lang-btn-inline{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);
+  color:#A5ADC2;font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-weight:800;font-size:11px;letter-spacing:.5px;
+  padding:7px 11px;border-radius:8px;cursor:pointer;min-width:42px;
+  transition:all .2s;
+}
+.lang-btn-inline:hover{border-color:#3B82F6;color:#60A5FA}
+</style>
+</head>
+<body>
+
+<div class="bg-aura"></div>
+
+<div class="topbar">
+  <a href="/" class="logo">
+    <div class="logo-mark">D</div>
+    <div class="logo-text">Donk<span>.</span></div>
+  </a>
+  <button class="lang-btn-inline" data-i18n-toggle title="Trocar idioma">EN</button>
+  <a href="/trade" class="back" data-i18n="withdraw.back_to_trade">← Voltar ao trading</a>
+</div>
+
+<div class="container">
+  <h1><span data-i18n="withdraw.title">Sacar</span> via <span class="acc">PIX</span></h1>
+  <p class="subtitle" data-i18n="withdraw.sub">Saldo real é seu. Sem rollover, sem condições escondidas.</p>
+
+  <div class="aml-banner" id="amlBanner">
+    <div id="amlContent"><strong data-i18n="common.loading">Carregando status anti-lavagem...</strong></div>
+  </div>
+
+  <div class="balance-banner">
+    <div>
+      <div class="label" data-i18n="withdraw.balance_label">Saldo real disponível</div>
+      <div class="value" id="balanceReal">R$ 0,00</div>
+    </div>
+    <div class="info" data-i18n="withdraw.sub">
+      Mínimo R$ 30 · Taxa R$ 2 · Processamento até 24h
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" data-i18n="withdraw.confirm">Solicitar saque</div>
+
+    <div class="field">
+      <label data-i18n="withdraw.amount">Valor a sacar (R$)</label>
+      <input type="number" class="mono" id="amountInput" placeholder="0,00" min="30" step="1" oninput="updateSummary()">
+    </div>
+
+    <div class="field">
+      <label data-i18n="withdraw.pix_key">Chave PIX</label>
+      <input type="text" id="pixKey" placeholder="CPF, e-mail, telefone ou chave aleatória" oninput="detectKey()">
+      <div class="hint" id="pixKeyHint">Detectaremos o tipo automaticamente</div>
+    </div>
+
+    <div class="summary" id="summary" style="display:none">
+      <div class="summary-row"><span class="l" data-i18n="withdraw.amount">Valor solicitado</span><span class="v" id="sumGross">R$ 0,00</span></div>
+      <div class="summary-row"><span class="l" data-i18n="withdraw.fee">Taxa PIX</span><span class="v">− R$ 2,00</span></div>
+      <div class="summary-row total"><span class="l" data-i18n="withdraw.you_receive">Você receberá</span><span class="v" id="sumNet">R$ 0,00</span></div>
+    </div>
+
+    <div id="formMsg" style="display:none"></div>
+
+    <button class="btn-primary" id="submitBtn" onclick="submitWithdrawal()" data-i18n="withdraw.confirm">Solicitar Saque</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title" data-i18n="withdraw.history">Seus saques</div>
+    <div id="historyList"><div style="color:var(--text-faint);font-size:13px" data-i18n="common.loading">Carregando...</div></div>
+  </div>
+</div>
+
+<script>
+let user = null;
+
+async function init(){
+  try {
+    const res = await fetch('/api/me');
+    if (!res.ok) { window.location.href = '/login'; return; }
+    user = await res.json();
+    document.getElementById('balanceReal').textContent = formatMoney(user.balance_real);
+    await loadAml();
+    loadHistory();
+  } catch {
+    window.location.href = '/login';
+  }
+}
+
+async function loadAml(){
+  try {
+    const r = await fetch('/api/aml-status');
+    const aml = await r.json();
+    const banner = document.getElementById('amlBanner');
+    const content = document.getElementById('amlContent');
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (aml.net_deposit === 0) {
+      banner.classList.remove('locked');
+      content.innerHTML = `
+        <strong>✓ Política justa:</strong> Aqui não tem rollover nem regra escondida.
+        Saque liberado a qualquer momento. Taxa fixa de <strong style="color:var(--text)">R$ 2</strong> por saque (custo do PIX).
+      `;
+    } else if (aml.released) {
+      banner.classList.remove('locked');
+      content.innerHTML = `
+        <strong>✓ Saque liberado.</strong> Você cumpriu o requisito anti-lavagem
+        (volume operado ${formatMoney(aml.operated_volume)} ≥ ${formatMoney(aml.required_volume)}).
+        Taxa fixa de <strong style="color:var(--text)">R$ 2</strong> por saque.
+        <div class="aml-bar"><div class="aml-bar-fill" style="width:100%"></div></div>
+        <div class="aml-row"><span class="l">Operado</span><span class="r">${formatMoney(aml.operated_volume)} / ${formatMoney(aml.required_volume)}</span></div>
+      `;
+    } else {
+      banner.classList.add('locked');
+      content.innerHTML = `
+        <strong>⏳ Saque bloqueado temporariamente</strong> — Regra anti-lavagem (AML):
+        é preciso operar volume ≥ <strong style="color:var(--text)">${aml.multiplier}×</strong> seus depósitos antes de sacar.
+        <div class="aml-bar"><div class="aml-bar-fill" style="width:${aml.progress_pct}%"></div></div>
+        <div class="aml-row">
+          <span class="l">Operado · ${aml.progress_pct}%</span>
+          <span class="r">${formatMoney(aml.operated_volume)} / ${formatMoney(aml.required_volume)}</span>
+        </div>
+        <div class="aml-hint">
+          Falta operar mais <strong style="color:var(--gold)">${formatMoney(aml.remaining)}</strong> em volume.
+          Toda operação conta (ganho ou perda). Isso protege contra uso indevido — não é rollover predatório
+          (corretora pegadinha pede 30×, aqui são só 3×).
+        </div>
+      `;
+      submitBtn.disabled = true;
+      submitBtn.textContent = `Aguardando volume mínimo`;
+    }
+  } catch (e) {
+    console.error('AML', e);
+  }
+}
+
+function formatMoney(v){
+  return 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function detectKey(){
+  const k = document.getElementById('pixKey').value.trim();
+  const hint = document.getElementById('pixKeyHint');
+  if (!k) { hint.textContent = 'Detectaremos o tipo automaticamente'; hint.style.color = ''; return; }
+  let type = null;
+  const digits = k.replace(/\D/g,'');
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k)) type = 'E-mail';
+  else if (/^\d{11}$/.test(digits)) type = 'CPF';
+  else if (/^\d{10,14}$/.test(digits)) type = 'Telefone';
+  else if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k)) type = 'Chave aleatória';
+  if (type) { hint.textContent = '✓ Detectado: ' + type; hint.style.color = 'var(--green)'; }
+  else { hint.textContent = '⚠ Não foi possível detectar — verifique a chave'; hint.style.color = 'var(--gold)'; }
+}
+
+function updateSummary(){
+  const a = parseFloat(document.getElementById('amountInput').value) || 0;
+  const summary = document.getElementById('summary');
+  if (a <= 0) { summary.style.display = 'none'; return; }
+  summary.style.display = 'block';
+  document.getElementById('sumGross').textContent = formatMoney(a);
+  const net = Math.max(0, a - 2);
+  document.getElementById('sumNet').textContent = formatMoney(net);
+}
+
+async function submitWithdrawal(){
+  const amount = parseFloat(document.getElementById('amountInput').value);
+  const pixKey = document.getElementById('pixKey').value.trim();
+  const msg = document.getElementById('formMsg');
+  msg.style.display = 'none';
+
+  if (!amount || amount < 30) { showMsg((window.t && window.t('withdraw.invalid_amount')) || 'Valor mínimo é R$ 30', 'error'); return; }
+  if (amount > user.balance_real) { showMsg('Saldo insuficiente', 'error'); return; }
+  if (!pixKey) { showMsg((window.t && window.t('withdraw.no_key')) || 'Informe a chave PIX', 'error'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = (window.t && window.t('withdraw.confirming')) || 'Enviando...';
+  try {
+    const res = await fetch('/api/withdraw', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ amount, pix_key: pixKey })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    showMsg(`✅ Saque solicitado! Você receberá R$ ${data.net_amount.toFixed(2)} em até 24h.`, 'success');
+    document.getElementById('amountInput').value = '';
+    document.getElementById('pixKey').value = '';
+    document.getElementById('summary').style.display = 'none';
+    document.getElementById('pixKeyHint').textContent = 'Detectaremos o tipo automaticamente';
+    document.getElementById('pixKeyHint').style.color = '';
+    await init();
+  } catch (err) {
+    showMsg(err.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = (window.t && window.t('withdraw.confirm')) || 'Solicitar Saque';
+  }
+}
+
+function showMsg(text, type){
+  const msg = document.getElementById('formMsg');
+  msg.className = 'alert ' + type;
+  msg.textContent = text;
+  msg.style.display = 'block';
+}
+
+async function loadHistory(){
+  try {
+    const res = await fetch('/api/withdrawals');
+    const list = await res.json();
+    const root = document.getElementById('historyList');
+    if (!list.length) {
+      root.innerHTML = '<div style="color:var(--text-faint);font-size:13px">Você ainda não fez saques.</div>';
+      return;
+    }
+    const labelMap = { pending:'Aguardando', approved:'Aprovado', paid:'Pago', rejected:'Rejeitado' };
+    root.innerHTML = list.map(w => {
+      const date = new Date(w.created_at.replace(' ','T') + 'Z').toLocaleString('pt-BR');
+      return `
+        <div class="history-item">
+          <div>
+            <div style="color:var(--text);font-size:13px">${date}</div>
+            <div style="color:var(--text-faint);font-size:11px;margin-top:2px">#${w.id} · ${w.pix_key_type} · Taxa R$ ${w.fee.toFixed(2)}</div>
+            ${w.status === 'rejected' && w.admin_note ? `<div class="note">Motivo: ${escapeHtml(w.admin_note)}</div>` : ''}
+          </div>
+          <div class="amount">R$ ${w.net_amount.toFixed(2)}</div>
+          <div><span class="status-badge ${w.status}">${labelMap[w.status] || w.status}</span></div>
+        </div>
+      `;
+    }).join('');
+  } catch {}
+}
+
+function escapeHtml(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+init();
+</script>
+<script src="/assets/support-widget.js" defer></script>
+</body>
+</html>

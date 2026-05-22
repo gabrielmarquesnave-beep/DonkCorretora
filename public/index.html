@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donk — Opções Binárias com Precisão e Velocidade</title>
+<meta name="description" content="Plataforma de trading intuitiva com até 95% de retorno por operação. Mais de 100 ativos, execução em milissegundos e suporte 24/7 em português.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="/assets/i18n.js" defer></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#04060F;
+  --bg-2:#080B1A;
+  --bg-3:#0E1226;
+  --surface:rgba(255,255,255,.04);
+  --surface-2:rgba(255,255,255,.06);
+  --border:rgba(255,255,255,.08);
+  --border-bright:rgba(255,255,255,.16);
+  --text:#F4F6FB;
+  --text-dim:#A5ADC2;
+  --text-faint:#5C6480;
+  --blue:#3B82F6;
+  --blue-light:#60A5FA;
+  --blue-glow:#3B82F6;
+  --green:#00D68F;
+  --red:#FF4D6A;
+  --gold:#FFB547;
+  --font:'Sora',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --r-sm:8px;
+  --r-md:14px;
+  --r-lg:22px;
+  --r-xl:32px;
+}
+
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  font-weight:400;
+}
+
+/* Scrollbar dark */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg-2)}
+::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--blue)}
+
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* ───────────────────────────────────────
+   BACKGROUND CINEMATOGRÁFICO (canvas-like)
+   ─────────────────────────────────────── */
+.bg-aura{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%,rgba(59,130,246,.18),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 90% 30%,rgba(0,214,143,.07),transparent 70%),
+    radial-gradient(ellipse 60% 40% at 10% 70%,rgba(255,77,106,.05),transparent 70%),
+    var(--bg);
+}
+.bg-grid{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.4;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 60% 50% at 50% 30%,#000 30%,transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 60% 50% at 50% 30%,#000 30%,transparent 80%);
+}
+
+/* Partículas que sobem */
+.particles{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
+}
+.particles span{
+  position:absolute;
+  bottom:-10px;
+  width:4px;height:4px;border-radius:50%;
+  background:var(--blue);
+  opacity:0;
+  animation:rise linear infinite;
+  box-shadow:0 0 12px var(--blue);
+}
+@keyframes rise{
+  0%{opacity:0;transform:translateY(0) scale(0.6)}
+  10%{opacity:.6}
+  90%{opacity:.6}
+  100%{opacity:0;transform:translateY(-110vh) scale(1.2)}
+}
+
+/* ───────────────────────────────────────
+   TICKER (no topo, antes do nav)
+   ─────────────────────────────────────── */
+.ticker{
+  position:relative;
+  background:rgba(0,0,0,.5);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  overflow:hidden;
+  height:42px;
+  z-index:90;
+}
+.ticker-track{
+  display:flex;gap:0;align-items:center;
+  height:100%;
+  width:max-content;
+  animation:tickerScroll 60s linear infinite;
+}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes tickerScroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+.tick-item{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:0 24px;
+  font-size:13px;font-family:var(--mono);font-weight:500;
+  border-right:1px solid var(--border);
+  white-space:nowrap;
+}
+.tick-sym{color:var(--text-dim);font-weight:700}
+.tick-price{color:var(--text)}
+.tick-chg{font-weight:700}
+.tick-chg.up{color:var(--green)}
+.tick-chg.down{color:var(--red)}
+.tick-arrow{font-size:10px}
+
+/* ───────────────────────────────────────
+   NAV
+   ─────────────────────────────────────── */
+.nav{
+  position:sticky;top:0;z-index:80;
+  background:rgba(4,6,15,.7);
+  backdrop-filter:blur(24px) saturate(1.4);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);
+  border-bottom:1px solid transparent;
+  transition:border-color .3s,background .3s;
+}
+.nav.scrolled{border-bottom-color:var(--border);background:rgba(4,6,15,.85)}
+.nav-inner{
+  max-width:1280px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 24px;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;color:#fff;font-size:18px;
+  box-shadow:0 0 24px rgba(59,130,246,.5);
+  transition:transform .3s;
+}
+.logo:hover .logo-mark{transform:rotate(-8deg) scale(1.08)}
+.logo-text{font-weight:700;font-size:22px;color:var(--text);letter-spacing:-.5px}
+.logo-text span{color:var(--blue)}
+
+.nav-links{display:flex;gap:34px;align-items:center}
+.nav-links a{
+  position:relative;
+  font-size:14px;color:var(--text-dim);font-weight:500;
+  transition:color .2s;
+}
+.nav-links a:hover{color:var(--text)}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:-6px;width:0;height:2px;
+  background:var(--blue);transition:width .25s;border-radius:1px;
+}
+.nav-links a:hover::after{width:100%}
+
+.nav-actions{display:flex;gap:10px;align-items:center}
+.lang-btn-nav{
+  font-family:var(--mono);font-weight:800;font-size:11px;letter-spacing:.5px;
+  min-width:42px;text-align:center;padding:8px 11px!important;
+}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--font);font-weight:600;font-size:14px;
+  border:none;cursor:pointer;text-decoration:none;
+  padding:11px 22px;border-radius:10px;
+  transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;
+  white-space:nowrap;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  color:#fff;
+  box-shadow:0 8px 24px rgba(59,130,246,.4),inset 0 1px 0 rgba(255,255,255,.2);
+  position:relative;overflow:hidden;
+}
+.btn-primary::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%);
+  transform:translateX(-100%);transition:transform .6s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(59,130,246,.5)}
+.btn-primary:hover::before{transform:translateX(100%)}
+.btn-ghost{
+  background:transparent;color:var(--text);
+  border:1px solid var(--border-bright);
+}
+.btn-ghost:hover{border-color:var(--blue);background:rgba(59,130,246,.08)}
+.btn-large{padding:16px 32px;font-size:15px;border-radius:14px}
+
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:1px;transition:.2s}
+
+/* ───────────────────────────────────────
+   HERO
+   ─────────────────────────────────────── */
+.hero{
+  position:relative;
+  padding:80px 24px 100px;
+  min-height:calc(100vh - 80px);
+  display:flex;align-items:center;
+  overflow:hidden;
+}
+.hero-glow{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:1000px;height:1000px;
+  background:radial-gradient(circle,rgba(59,130,246,.15) 0%,transparent 60%);
+  pointer-events:none;z-index:0;
+  animation:pulseGlow 8s ease-in-out infinite;
+}
+@keyframes pulseGlow{
+  0%,100%{opacity:.7;transform:translate(-50%,-50%) scale(1)}
+  50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+}
+
+.hero-inner{
+  max-width:1280px;margin:0 auto;width:100%;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;
+  position:relative;z-index:1;
+}
+
+.hero-badge{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:8px 18px;border-radius:50px;
+  background:rgba(59,130,246,.12);
+  border:1px solid rgba(59,130,246,.3);
+  font-size:12px;font-weight:600;color:var(--blue-light);
+  text-transform:uppercase;letter-spacing:1.2px;
+  margin-bottom:28px;
+}
+.hero-badge .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--blue-light);
+  box-shadow:0 0 12px var(--blue-light);
+  animation:pulseDot 2s infinite;
+}
+@keyframes pulseDot{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.5;transform:scale(1.3)}
+}
+
+.hero h1{
+  font-size:clamp(38px,5.5vw,72px);font-weight:700;
+  letter-spacing:-2px;line-height:1.05;
+  color:var(--text);margin-bottom:24px;
+}
+.hero h1 .grad{
+  background:linear-gradient(120deg,var(--blue),var(--green));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  position:relative;
+}
+.hero h1 .grad::after{
+  content:'';position:absolute;left:0;right:0;bottom:8%;height:14%;
+  background:linear-gradient(120deg,rgba(59,130,246,.25),rgba(0,214,143,.25));
+  filter:blur(20px);z-index:-1;
+}
+.hero p.lead{
+  font-size:18px;color:var(--text-dim);max-width:560px;
+  margin-bottom:36px;line-height:1.65;
+}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:48px}
+.hero-cta .btn-large{font-size:16px}
+
+.hero-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:36px;
+  padding-top:36px;border-top:1px solid var(--border);max-width:560px;
+}
+.h-stat .v{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--blue-light);letter-spacing:-1px}
+.h-stat .l{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:1.4px;margin-top:6px}
+
+/* Hero visual (mockup do trade) */
+.hero-visual{position:relative;perspective:1500px}
+.trade-card{
+  position:relative;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid var(--border-bright);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:
+    0 40px 80px rgba(0,0,0,.6),
+    0 0 60px rgba(59,130,246,.15),
+    inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  transform:rotateY(-8deg) rotateX(2deg);
+  animation:floatCard 7s ease-in-out infinite;
+}
+@keyframes floatCard{
+  0%,100%{transform:rotateY(-8deg) rotateX(2deg) translateY(0)}
+  50%{transform:rotateY(-6deg) rotateX(0deg) translateY(-12px)}
+}
+.tc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.tc-asset{display:flex;align-items:center;gap:12px}
+.tc-icon{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,#facc15,#3b82f6);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;font-size:14px;color:#000;
+}
+.tc-name{font-weight:700;color:var(--text);font-size:15px}
+.tc-meta{font-size:11px;color:var(--text-faint);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px}
+.tc-status{
+  font-size:11px;font-weight:700;padding:4px 12px;border-radius:50px;
+  background:rgba(0,214,143,.15);color:var(--green);
+  text-transform:uppercase;letter-spacing:1px;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.tc-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulseDot 2s infinite}
+
+.tc-chart{
+  position:relative;height:180px;
+  background:rgba(0,0,0,.25);border-radius:14px;
+  margin-bottom:20px;overflow:hidden;
+}
+.tc-chart svg{width:100%;height:100%}
+.tc-chart .ch-path{
+  fill:none;stroke:url(#chartGrad);stroke-width:2.5;
+  stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1000;stroke-dashoffset:1000;
+  animation:drawLine 3s ease-out forwards 0.5s;
+}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+.tc-chart .ch-fill{fill:url(#chartFill);opacity:0;animation:fadeIn 1.5s ease-out forwards 2s}
+@keyframes fadeIn{to{opacity:1}}
+.tc-chart .ch-dot{
+  fill:var(--blue-light);
+  filter:drop-shadow(0 0 6px var(--blue-light));
+  animation:floatDot 3s ease-in-out infinite 2s;
+}
+@keyframes floatDot{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+.tc-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px}
+.tc-row .lbl{color:var(--text-dim)}
+.tc-row .val{font-family:var(--mono);font-weight:700;color:var(--text)}
+.tc-row .val.green{color:var(--green)}
+
+.tc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.tc-btn{
+  padding:14px;border:none;border-radius:12px;
+  font-weight:700;font-size:13px;font-family:var(--font);
+  cursor:default;text-transform:uppercase;letter-spacing:1px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  position:relative;overflow:hidden;
+}
+.tc-btn.call{background:linear-gradient(135deg,#00D68F,#00b074);color:#001a14;box-shadow:0 8px 20px rgba(0,214,143,.3)}
+.tc-btn.put{background:linear-gradient(135deg,#FF4D6A,#cc3a52);color:#fff;box-shadow:0 8px 20px rgba(255,77,106,.3)}
+
+.tc-floating{
+  position:absolute;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--border-bright);border-radius:14px;
+  padding:14px 18px;font-size:12px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5);
+}
+.tc-floating.f1{
+  top:-30px;left:-30px;
+  animation:floatBadge 5s ease-in-out infinite;
+}
+.tc-floating.f2{
+  bottom:-26px;right:-26px;
+  animation:floatBadge 5s ease-in-out infinite reverse;
+}
+@keyframes floatBadge{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-10px) rotate(2deg)}
+}
+.tc-floating .h{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:4px}
+.tc-floating .v{font-family:var(--mono);font-weight:700;color:var(--green);font-size:18px}
+
+/* ───────────────────────────────────────
+   SECTIONS GENÉRICOS
+   ─────────────────────────────────────── */
+.section{padding:120px 24px;position:relative}
+.section-inner{max-width:1280px;margin:0 auto}
+.section-head{text-align:center;margin-bottom:64px}
+.section-label{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:12px;font-weight:700;color:var(--blue-light);
+  text-transform:uppercase;letter-spacing:2px;margin-bottom:14px;
+}
+.section-label::before{content:'';width:24px;height:2px;background:var(--blue-light);border-radius:1px}
+.section-title{
+  font-size:clamp(32px,4vw,52px);font-weight:700;
+  color:var(--text);letter-spacing:-1.5px;line-height:1.1;margin-bottom:16px;
+}
+.section-sub{font-size:17px;color:var(--text-dim);max-width:640px;margin:0 auto;line-height:1.6}
+
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:.1s}
+.reveal-d2{transition-delay:.2s}
+.reveal-d3{transition-delay:.3s}
+.reveal-d4{transition-delay:.4s}
+
+/* ───────────────────────────────────────
+   FEATURES (Plataforma)
+   ─────────────────────────────────────── */
+.features-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
+}
+.feature{
+  position:relative;
+  padding:32px;border-radius:var(--r-lg);
+  background:var(--surface);
+  border:1px solid var(--border);
+  transition:transform .3s,border-color .3s,background .3s;
+  overflow:hidden;
+}
+.feature::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--blue-light),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.feature:hover{
+  transform:translateY(-6px);
+  border-color:var(--border-bright);
+  background:var(--surface-2);
+}
+.feature:hover::before{opacity:1}
+.feature-ic{
+  width:56px;height:56px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(59,130,246,.2),rgba(59,130,246,.05));
+  border:1px solid rgba(59,130,246,.2);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:24px;
+  color:var(--blue-light);
+  transition:transform .3s;
+}
+.feature:hover .feature-ic{transform:scale(1.1) rotate(-4deg)}
+.feature h3{font-size:19px;font-weight:700;color:var(--text);margin-bottom:10px;letter-spacing:-.3px}
+.feature p{font-size:14px;color:var(--text-dim);line-height:1.65}
+
+/* ───────────────────────────────────────
+   MARKETS
+   ─────────────────────────────────────── */
+.markets{background:linear-gradient(180deg,transparent,rgba(59,130,246,.04),transparent)}
+.markets-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.market{
+  position:relative;
+  padding:32px 24px;border-radius:var(--r-lg);
+  background:var(--surface);
+  border:1px solid var(--border);
+  text-align:center;
+  transition:all .3s;
+  overflow:hidden;
+}
+.market::after{
+  content:'';position:absolute;inset:0;border-radius:var(--r-lg);
+  background:radial-gradient(circle at top,rgba(59,130,246,.12),transparent 60%);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.market:hover{transform:translateY(-4px);border-color:var(--border-bright)}
+.market:hover::after{opacity:1}
+.market-ic{width:48px;height:48px;margin:0 auto 16px;color:var(--blue-light)}
+.market h3{font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px}
+.market p{font-size:13px;color:var(--text-dim);line-height:1.5;margin-bottom:18px}
+.market-num{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--blue-light);margin-bottom:4px;letter-spacing:-1px}
+.market-lbl{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:1.4px}
+
+/* ───────────────────────────────────────
+   TIMELINE (Marcos)
+   ─────────────────────────────────────── */
+.timeline-section{position:relative}
+.timeline{
+  position:relative;margin-top:48px;
+  padding:0 40px;
+}
+.timeline-rail{
+  position:relative;height:4px;
+  background:rgba(255,255,255,.06);border-radius:4px;
+  margin-bottom:40px;
+}
+.timeline-fill{
+  position:absolute;top:0;left:0;height:100%;
+  background:linear-gradient(90deg,var(--blue),var(--blue-light));
+  border-radius:4px;width:0;
+  transition:width 1.5s ease-out;
+  box-shadow:0 0 16px var(--blue);
+}
+.timeline-pts{
+  display:flex;justify-content:space-between;
+  position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);
+}
+.tp{
+  width:14px;height:14px;border-radius:50%;
+  background:var(--bg-2);border:2px solid var(--text-faint);
+  transition:all .3s;
+  position:relative;cursor:default;
+}
+.tp.active{
+  background:var(--blue-light);border-color:var(--blue-light);
+  box-shadow:0 0 16px var(--blue-light);
+  transform:scale(1.2);
+}
+.tp .yr{
+  position:absolute;top:24px;left:50%;transform:translateX(-50%);
+  font-size:12px;font-family:var(--mono);font-weight:700;color:var(--text-faint);
+  transition:color .3s;
+}
+.tp.active .yr{color:var(--text)}
+
+.timeline-cards{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+  margin-top:80px;
+}
+.tcard{
+  padding:24px;border-radius:var(--r-md);
+  background:var(--surface);border:1px solid var(--border);
+  transition:all .3s;
+}
+.tcard:hover{border-color:var(--blue);transform:translateY(-4px);box-shadow:0 12px 40px rgba(59,130,246,.15)}
+.tcard .yr-tag{
+  display:inline-block;padding:4px 10px;border-radius:50px;
+  background:rgba(59,130,246,.15);color:var(--blue-light);
+  font-size:11px;font-weight:700;font-family:var(--mono);
+  margin-bottom:12px;
+}
+.tcard h4{font-size:16px;color:var(--text);margin-bottom:8px;font-weight:700}
+.tcard .users{font-size:12px;color:var(--green);font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px}
+.tcard p{font-size:13px;color:var(--text-dim);line-height:1.5}
+
+/* ───────────────────────────────────────
+   AWARDS
+   ─────────────────────────────────────── */
+.awards{padding:80px 24px;background:linear-gradient(180deg,transparent,rgba(255,181,71,.04),transparent)}
+.awards-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:32px;
+  max-width:1100px;margin:0 auto;
+}
+.award{text-align:center}
+.award-medal{
+  width:80px;height:80px;margin:0 auto 18px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(255,181,71,.25),rgba(255,181,71,.05));
+  border:1px solid rgba(255,181,71,.3);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold);
+  box-shadow:0 0 30px rgba(255,181,71,.15);
+}
+.award h4{font-size:14px;color:var(--text);font-weight:700;margin-bottom:6px}
+.award p{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:1.4px;line-height:1.5}
+
+/* ───────────────────────────────────────
+   PLANS
+   ─────────────────────────────────────── */
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.plan{
+  position:relative;padding:36px 28px;border-radius:var(--r-lg);
+  background:var(--surface);border:1px solid var(--border);
+  transition:all .3s;
+}
+.plan:hover{transform:translateY(-6px);border-color:var(--border-bright)}
+.plan.popular{
+  background:linear-gradient(180deg,rgba(59,130,246,.1),var(--surface));
+  border-color:var(--blue);
+  box-shadow:0 24px 60px rgba(59,130,246,.15);
+}
+.plan-tag{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  padding:5px 18px;border-radius:50px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  font-size:11px;font-weight:700;color:#fff;
+  text-transform:uppercase;letter-spacing:1.4px;
+  box-shadow:0 6px 16px rgba(59,130,246,.4);
+}
+.plan-name{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:18px;text-align:center}
+.plan-price{text-align:center;margin-bottom:6px;font-family:var(--mono)}
+.plan-price .cur{font-size:13px;color:var(--text-faint);vertical-align:top}
+.plan-price .val{font-size:48px;font-weight:700;color:var(--text);letter-spacing:-2px}
+.plan-min{text-align:center;font-size:13px;color:var(--text-dim);margin-bottom:28px}
+.plan-list{list-style:none;margin-bottom:28px}
+.plan-list li{padding:10px 0;font-size:14px;color:var(--text-dim);display:flex;align-items:center;gap:10px}
+.plan-list li::before{
+  content:'';width:16px;height:16px;flex-shrink:0;
+  background:rgba(0,214,143,.15);border-radius:50%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8L7 12L13 4' stroke='%2300D68F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:16px;background-repeat:no-repeat;background-position:center;
+}
+.plan-btn{
+  display:block;width:100%;padding:14px;text-align:center;
+  border-radius:12px;font-weight:700;font-size:14px;
+  border:1px solid var(--border-bright);background:transparent;color:var(--text);
+  text-decoration:none;transition:all .25s;font-family:var(--font);cursor:pointer;
+}
+.plan-btn:hover{border-color:var(--blue);color:var(--blue-light);background:rgba(59,130,246,.08)}
+.plan.popular .plan-btn{background:linear-gradient(135deg,var(--blue),var(--blue-light));border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(59,130,246,.4)}
+.plan.popular .plan-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(59,130,246,.5)}
+
+/* ───────────────────────────────────────
+   TESTIMONIALS (carousel)
+   ─────────────────────────────────────── */
+.testimonials{background:linear-gradient(180deg,transparent,rgba(0,214,143,.03),transparent)}
+.test-carousel{position:relative;max-width:1200px;margin:0 auto;overflow:hidden;padding:20px 0}
+.test-track{display:flex;gap:24px;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.test-card{
+  flex:0 0 calc((100% - 48px)/3);
+  padding:32px;border-radius:var(--r-lg);
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;flex-direction:column;gap:20px;
+}
+.test-stars{color:var(--gold);font-size:18px;letter-spacing:2px}
+.test-quote{font-size:15px;color:var(--text);line-height:1.7;font-style:italic;flex:1}
+.test-author{display:flex;align-items:center;gap:14px;padding-top:16px;border-top:1px solid var(--border)}
+.test-avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:#fff;font-size:16px;
+  flex-shrink:0;
+}
+.test-name{font-weight:700;color:var(--text);font-size:14px}
+.test-role{font-size:12px;color:var(--text-faint)}
+.test-nav{display:flex;justify-content:center;gap:8px;margin-top:32px}
+.test-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--border-bright);
+  border:none;cursor:pointer;transition:all .25s;
+}
+.test-dot.active{width:28px;border-radius:4px;background:var(--blue-light);box-shadow:0 0 12px var(--blue-light)}
+
+/* ───────────────────────────────────────
+   APP MOCKUP
+   ─────────────────────────────────────── */
+.app-section{padding:120px 24px}
+.app-inner{
+  display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;
+  max-width:1280px;margin:0 auto;
+}
+.app-phone{
+  position:relative;display:flex;justify-content:center;perspective:1500px;
+}
+.phone-frame{
+  width:300px;height:600px;
+  background:linear-gradient(160deg,#1a1d2b,#0a0d18);
+  border-radius:42px;
+  padding:14px;
+  box-shadow:
+    0 60px 100px rgba(0,0,0,.6),
+    0 0 80px rgba(59,130,246,.2),
+    inset 0 1px 0 rgba(255,255,255,.1);
+  transform:rotateY(-15deg) rotateX(4deg);
+  animation:floatPhone 6s ease-in-out infinite;
+  position:relative;
+}
+@keyframes floatPhone{
+  0%,100%{transform:rotateY(-15deg) rotateX(4deg) translateY(0)}
+  50%{transform:rotateY(-12deg) rotateX(2deg) translateY(-14px)}
+}
+.phone-frame::before{
+  content:'';position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  width:90px;height:22px;background:#000;border-radius:14px;
+  z-index:3;
+}
+.phone-screen{
+  width:100%;height:100%;border-radius:30px;
+  background:linear-gradient(180deg,#0F1830 0%,#1E3A8A 60%,#0F1830 100%);
+  padding:50px 18px 24px;
+  overflow:hidden;position:relative;
+  display:flex;flex-direction:column;
+}
+.phone-logo{
+  text-align:center;font-weight:700;font-size:22px;color:#fff;
+  letter-spacing:-.5px;margin-bottom:8px;
+}
+.phone-tabs{display:flex;justify-content:center;gap:18px;font-size:11px;color:rgba(255,255,255,.6);margin-bottom:20px}
+.phone-tabs span.active{color:#fff;font-weight:700}
+.phone-chart{
+  flex:1;background:rgba(0,0,0,.2);border-radius:12px;
+  padding:14px;display:flex;align-items:end;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.phone-chart svg{width:100%;height:100%}
+.phone-balance{
+  text-align:center;color:#fff;margin-top:16px;
+}
+.phone-balance small{display:block;font-size:11px;opacity:.7;letter-spacing:1.2px;text-transform:uppercase}
+.phone-balance .amt{font-family:var(--mono);font-size:24px;font-weight:700;margin-top:4px;letter-spacing:-.5px}
+
+.app-badges{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+.app-badge{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 22px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--border-bright);
+  text-decoration:none;transition:all .25s;
+}
+.app-badge:hover{border-color:var(--blue);transform:translateY(-3px);background:rgba(59,130,246,.06)}
+.app-badge .ic{font-size:24px}
+.app-badge .txt{display:flex;flex-direction:column;font-size:11px;color:var(--text-dim);text-align:left}
+.app-badge .txt strong{font-size:14px;color:var(--text)}
+
+/* ───────────────────────────────────────
+   FAQ
+   ─────────────────────────────────────── */
+.faq-list{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.faq-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+  overflow:hidden;transition:border-color .25s;
+}
+.faq-item:hover{border-color:var(--border-bright)}
+.faq-item.open{border-color:var(--blue)}
+.faq-q{
+  padding:20px 24px;font-weight:600;color:var(--text);font-size:15px;
+  display:flex;justify-content:space-between;align-items:center;cursor:pointer;
+  user-select:none;
+}
+.faq-q .arrow{
+  font-size:11px;color:var(--text-faint);transition:transform .25s;
+}
+.faq-item.open .faq-q .arrow{transform:rotate(180deg);color:var(--blue-light)}
+.faq-a{
+  max-height:0;overflow:hidden;
+  transition:max-height .35s ease,padding .35s;
+}
+.faq-item.open .faq-a{max-height:300px}
+.faq-a p{padding:0 24px 20px;color:var(--text-dim);font-size:14px;line-height:1.65}
+
+/* ───────────────────────────────────────
+   CTA
+   ─────────────────────────────────────── */
+.cta-section{
+  position:relative;padding:120px 24px;text-align:center;overflow:hidden;
+  background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(0,214,143,.06));
+}
+.cta-section::before{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:800px;height:800px;
+  background:radial-gradient(circle,rgba(59,130,246,.2) 0%,transparent 60%);
+  pointer-events:none;
+}
+.cta-inner{position:relative;z-index:1;max-width:680px;margin:0 auto}
+.cta-section h2{font-size:clamp(32px,4vw,48px);color:var(--text);margin-bottom:18px;font-weight:700;letter-spacing:-1.5px}
+.cta-section p{font-size:17px;color:var(--text-dim);margin-bottom:36px;line-height:1.7}
+
+/* ───────────────────────────────────────
+   FOOTER
+   ─────────────────────────────────────── */
+footer{
+  padding:80px 24px 40px;
+  background:var(--bg-2);
+  border-top:1px solid var(--border);
+}
+.footer-inner{max-width:1280px;margin:0 auto}
+.footer-top{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:48px;
+  padding-bottom:48px;border-bottom:1px solid var(--border);
+}
+.footer-brand p{font-size:13px;color:var(--text-dim);line-height:1.7;margin-top:18px;max-width:300px}
+.footer-col h4{
+  font-size:12px;font-weight:700;color:var(--text);
+  text-transform:uppercase;letter-spacing:1.4px;margin-bottom:18px;
+}
+.footer-col a{
+  display:block;font-size:13px;color:var(--text-dim);
+  text-decoration:none;margin-bottom:12px;transition:color .15s;
+}
+.footer-col a:hover{color:var(--blue-light)}
+.footer-bot{
+  padding-top:32px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;
+  font-size:12px;color:var(--text-faint);
+}
+.footer-soc{display:flex;gap:10px}
+.footer-soc a{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-dim);transition:all .2s;
+}
+.footer-soc a:hover{background:rgba(59,130,246,.1);border-color:var(--blue);color:var(--blue-light)}
+.risk-warning{
+  margin-top:24px;padding:18px 22px;
+  background:rgba(255,77,106,.05);border:1px solid rgba(255,77,106,.2);
+  border-radius:var(--r-md);
+  font-size:12px;color:var(--text-dim);line-height:1.7;
+}
+.risk-warning strong{color:var(--red)}
+
+/* ───────────────────────────────────────
+   RESPONSIVE
+   ─────────────────────────────────────── */
+@media(max-width:1024px){
+  .hero-inner,.app-inner{grid-template-columns:1fr;gap:48px}
+  .hero-visual{order:-1;max-width:480px;margin:0 auto}
+  .features-grid,.markets-grid,.timeline-cards,.awards-grid{grid-template-columns:repeat(2,1fr)}
+  .plans-grid{grid-template-columns:1fr;max-width:480px;margin:0 auto}
+  .footer-top{grid-template-columns:1fr 1fr;gap:32px}
+  .test-card{flex:0 0 calc((100% - 24px)/2)}
+}
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .nav-actions .btn-ghost:not(.lang-btn-nav){display:none}
+  .lang-btn-nav{padding:6px 9px!important;font-size:10.5px;min-width:36px}
+  .hero{padding:60px 20px 80px;min-height:auto}
+  .hero h1{font-size:38px}
+  .hero p.lead{font-size:16px}
+  .hero-stats{grid-template-columns:repeat(3,1fr);gap:18px}
+  .h-stat .v{font-size:20px}
+  .section{padding:80px 20px}
+  .features-grid,.markets-grid,.timeline-cards,.awards-grid,.footer-top{grid-template-columns:1fr}
+  .timeline{padding:0 10px}
+  .test-card{flex:0 0 100%}
+  .tc-floating{display:none}
+  .app-phone{margin-top:20px}
+  .phone-frame{width:240px;height:480px}
+  .timeline-pts{display:none}
+}
+@media(max-width:480px){
+  .hero h1{font-size:32px;letter-spacing:-1px}
+  .section-title{font-size:28px}
+  .hero-cta{flex-direction:column}
+  .hero-cta .btn{width:100%}
+  .ticker{font-size:11px}
+  .tick-item{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-aura"></div>
+<div class="bg-grid"></div>
+<div class="particles" id="particles"></div>
+
+<!-- TICKER -->
+<div class="ticker" id="ticker">
+  <div class="ticker-track" id="tickerTrack">
+    <span class="tick-item"><span class="tick-sym">Carregando...</span></span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <div class="logo-mark">D</div>
+      <div class="logo-text">Donk<span>.</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Plataforma</a>
+      <a href="#markets">Ativos</a>
+      <a href="#plans">Contas</a>
+      <a href="#timeline">Marcos</a>
+      <a href="/transparency">Transparência</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost lang-btn-nav" data-i18n-toggle title="Trocar idioma">EN</button>
+      <a href="/login" class="btn btn-ghost" data-i18n="common.login">Entrar</a>
+      <a href="/register" class="btn btn-primary" data-i18n="common.register">Criar Conta</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-text reveal">
+      <div class="hero-badge"><span class="dot"></span> <span data-i18n="common.markets_open">Mercado Aberto</span> · <span data-i18n="common.trade_now">Negocie Agora</span></div>
+      <h1>
+        <span data-i18n="landing.hero.title1">Opere opções binárias com</span><br>
+        <span class="grad" data-i18n="landing.hero.title2">precisão e velocidade</span>
+      </h1>
+      <p class="lead" data-i18n="landing.hero.sub">
+        Plataforma de trading intuitiva com até 95% de retorno por operação.
+        Mais de 100 ativos, execução em milissegundos e suporte 24/7 em português.
+      </p>
+      <div class="hero-cta">
+        <a href="/register" class="btn btn-primary btn-large" data-i18n="landing.hero.cta1">Comece com R$10 →</a>
+        <a href="/register" class="btn btn-ghost btn-large" data-i18n="landing.hero.cta2">Conta Demo Grátis</a>
+      </div>
+      <div class="hero-stats">
+        <div class="h-stat reveal reveal-d1"><div class="v" id="statTraders">1.244</div><div class="l" data-i18n="landing.stats.traders">Traders ativos agora</div></div>
+        <div class="h-stat reveal reveal-d2"><div class="v">R$2.8B</div><div class="l" data-i18n="landing.stats.volume">Volume mensal</div></div>
+        <div class="h-stat reveal reveal-d3"><div class="v">0.3s</div><div class="l" data-i18n="landing.stats.execution">Execução média</div></div>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal reveal-d2">
+      <div class="trade-card">
+        <div class="tc-head">
+          <div class="tc-asset">
+            <div class="tc-icon">€/$</div>
+            <div>
+              <div class="tc-name">EUR/USD</div>
+              <div class="tc-meta">Forex · 5 MIN</div>
+            </div>
+          </div>
+          <div class="tc-status">Ativo</div>
+        </div>
+
+        <div class="tc-chart">
+          <svg viewBox="0 0 380 180" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="chartGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#3B82F6"/>
+                <stop offset="100%" stop-color="#60A5FA"/>
+              </linearGradient>
+              <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3B82F6" stop-opacity=".35"/>
+                <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path class="ch-fill" d="M0,130 C40,120 70,110 100,108 C140,105 165,118 200,95 C235,72 270,80 310,60 C340,46 360,42 380,38 L380,180 L0,180 Z"/>
+            <path class="ch-path" d="M0,130 C40,120 70,110 100,108 C140,105 165,118 200,95 C235,72 270,80 310,60 C340,46 360,42 380,38"/>
+            <circle class="ch-dot" cx="380" cy="38" r="5"/>
+          </svg>
+        </div>
+
+        <div class="tc-row"><span class="lbl">Preço Atual</span><span class="val">1.08542</span></div>
+        <div class="tc-row"><span class="lbl">Retorno</span><span class="val green">+92%</span></div>
+        <div class="tc-row"><span class="lbl">Investimento</span><span class="val">R$ 100,00</span></div>
+
+        <div class="tc-btns">
+          <div class="tc-btn call">▲ Call</div>
+          <div class="tc-btn put">▼ Put</div>
+        </div>
+
+        <div class="tc-floating f1">
+          <div class="h">+R$92 em 4:32</div>
+          <div class="v">▲ WIN</div>
+        </div>
+        <div class="tc-floating f2">
+          <div class="h">150+ Ativos</div>
+          <div class="v" style="color:var(--blue-light)">⚡ Ao vivo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="section-label">Plataforma</div>
+      <h2 class="section-title">Tudo que você precisa<br>para operar com confiança</h2>
+      <p class="section-sub">Ferramentas profissionais em uma interface feita para performance máxima.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature reveal reveal-d1">
+        <div class="feature-ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>Execução em 0.3s</h3>
+        <p>Ordens executadas em frações de segundo. Sem delays, sem requotes. Você clica, a operação abre instantaneamente.</p>
+      </div>
+
+      <div class="feature reveal reveal-d2">
+        <div class="feature-ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+        </div>
+        <h3>Gráficos avançados</h3>
+        <p>Candlestick, linhas e barras com mais de 20 indicadores técnicos: RSI, MACD, Bollinger Bands, Médias Móveis e mais.</p>
+      </div>
+
+      <div class="feature reveal reveal-d3">
+        <div class="feature-ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 7v6c0 5 4 9 8 9s8-4 8-9V7l-8-5z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <h3>Conta demo ilimitada</h3>
+        <p>R$ 50.000 em saldo virtual para praticar sem risco. Recarregável quantas vezes quiser. Zero compromisso.</p>
+      </div>
+
+      <div class="feature reveal reveal-d1">
+        <div class="feature-ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+        </div>
+        <h3>Mobile & desktop</h3>
+        <p>Opere de qualquer dispositivo. Plataforma web responsiva, apps nativos iOS e Android com sincronização em tempo real.</p>
+      </div>
+
+      <div class="feature reveal reveal-d2">
+        <div class="feature-ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M5 5h11a4 4 0 010 8H8a4 4 0 000 8h12"/></svg>
+        </div>
+        <h3>Até 95% de retorno</h3>
+        <p>Um dos maiores payouts do mercado. Retornos claros e transparentes exibidos antes de abrir cada operação.</p>
+      </div>
+
+      <div class="feature reveal reveal-d3">
+        <div class="feature-ic">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+        </div>
+        <h3>100% em português</h3>
+        <p>Interface, suporte 24/7 e materiais educativos totalmente em português. Depósito via PIX e atendimento por brasileiros.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKETS -->
+<section class="section markets" id="markets">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="section-label">Ativos</div>
+      <h2 class="section-title">Mercados ao seu alcance</h2>
+      <p class="section-sub">Diversifique seus trades com uma ampla seleção de ativos globais.</p>
+    </div>
+
+    <div class="markets-grid">
+      <div class="market reveal reveal-d1">
+        <svg class="market-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8l-8 8 8 8M32 24l8 8-8 8"/><line x1="40" y1="16" x2="8" y2="32"/></svg>
+        <h3>Forex</h3>
+        <p>Pares de moedas mais negociados do mundo com spreads competitivos.</p>
+        <div class="market-num">45+</div>
+        <div class="market-lbl">Pares disponíveis</div>
+      </div>
+
+      <div class="market reveal reveal-d2">
+        <svg class="market-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="20"/><path d="M16 14v20M16 14h8a5 5 0 010 10h-8M16 24h10a5 5 0 010 10h-10"/></svg>
+        <h3>Criptomoedas</h3>
+        <p>Bitcoin, Ethereum, Solana e dezenas de altcoins em tempo real.</p>
+        <div class="market-num">30+</div>
+        <div class="market-lbl">Criptos disponíveis</div>
+      </div>
+
+      <div class="market reveal reveal-d3">
+        <svg class="market-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 32 16 20 22 26 38 10"/><polyline points="30 10 38 10 38 18"/></svg>
+        <h3>Ações & Índices</h3>
+        <p>Apple, Tesla, Google, S&amp;P 500, Nasdaq e muito mais.</p>
+        <div class="market-num">50+</div>
+        <div class="market-lbl">Ativos disponíveis</div>
+      </div>
+
+      <div class="market reveal reveal-d4">
+        <svg class="market-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="32" height="32" rx="3"/><line x1="16" y1="14" x2="16" y2="34"/><line x1="24" y1="14" x2="24" y2="34"/><line x1="32" y1="14" x2="32" y2="34"/></svg>
+        <h3>Commodities</h3>
+        <p>Ouro, prata, petróleo e gás natural. Mercados tradicionais com alta volatilidade.</p>
+        <div class="market-num">15+</div>
+        <div class="market-lbl">Commodities</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="section timeline-section" id="timeline">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="section-label">Nossa Jornada</div>
+      <h2 class="section-title">Marcos que construíram<br>nosso legado</h2>
+      <p class="section-sub">Evolução constante. Tecnologia que cresce com você.</p>
+    </div>
+
+    <div class="timeline reveal">
+      <div class="timeline-rail">
+        <div class="timeline-fill" id="timelineFill"></div>
+        <div class="timeline-pts">
+          <div class="tp"><span class="yr">2023</span></div>
+          <div class="tp"><span class="yr">2024</span></div>
+          <div class="tp"><span class="yr">2025</span></div>
+          <div class="tp active"><span class="yr">2026</span></div>
+        </div>
+      </div>
+
+      <div class="timeline-cards">
+        <div class="tcard reveal reveal-d1">
+          <span class="yr-tag">2023</span>
+          <div class="users">Fundação</div>
+          <h4>Nasce a Donk</h4>
+          <p>Equipe brasileira fundada com foco em transparência total e zero pegadinhas com o cliente.</p>
+        </div>
+        <div class="tcard reveal reveal-d2">
+          <span class="yr-tag">2024</span>
+          <div class="users">10K Usuários</div>
+          <h4>Plataforma v1</h4>
+          <p>Lançamento da primeira versão da plataforma com integração PIX e suporte 24/7 em português.</p>
+        </div>
+        <div class="tcard reveal reveal-d3">
+          <span class="yr-tag">2025</span>
+          <div class="users">50K Usuários</div>
+          <h4>Crescimento</h4>
+          <p>Mais de 50 mil traders ativos. Lançamento dos apps mobile iOS e Android com sincronização em nuvem.</p>
+        </div>
+        <div class="tcard reveal reveal-d4" style="border-color:var(--blue)">
+          <span class="yr-tag" style="background:rgba(0,214,143,.15);color:var(--green)">2026</span>
+          <div class="users" style="color:var(--blue-light)">Hoje</div>
+          <h4>Tecnologia de ponta</h4>
+          <p>100+ ativos, execução em 0.3s, motor de preços de nível institucional. Política anti-lavagem justa de apenas 3×.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AWARDS -->
+<section class="awards reveal">
+  <div class="section-inner">
+    <div class="awards-grid">
+      <div class="award">
+        <div class="award-medal">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        </div>
+        <h4>Suporte de Excelência</h4>
+        <p>Atendimento humano<br>em português 24/7</p>
+      </div>
+      <div class="award">
+        <div class="award-medal">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <h4>Plataforma Justa</h4>
+        <p>Sem rollover<br>Sem regras escondidas</p>
+      </div>
+      <div class="award">
+        <div class="award-medal">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h4>PIX Instantâneo</h4>
+        <p>Depósitos em segundos<br>via QR Code</p>
+      </div>
+      <div class="award">
+        <div class="award-medal">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <h4>100% Brasileira</h4>
+        <p>Empresa nacional<br>com suporte local</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section class="section" id="plans">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="section-label">Contas</div>
+      <h2 class="section-title">Escolha seu plano</h2>
+      <p class="section-sub">Três tipos de conta para diferentes perfis de trader.</p>
+    </div>
+
+    <div class="plans-grid">
+      <div class="plan reveal reveal-d1">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price"><span class="cur">R$</span><span class="val">10</span></div>
+        <div class="plan-min">Depósito mínimo</div>
+        <ul class="plan-list">
+          <li>Conta demo com R$ 50.000</li>
+          <li>Retorno de até 85%</li>
+          <li>Todos os ativos disponíveis</li>
+          <li>Suporte via chat</li>
+          <li>Sinais básicos grátis</li>
+        </ul>
+        <a href="/register" class="plan-btn">Abrir Conta</a>
+      </div>
+
+      <div class="plan popular reveal reveal-d2">
+        <div class="plan-tag">Popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price"><span class="cur">R$</span><span class="val">500</span></div>
+        <div class="plan-min">Depósito mínimo</div>
+        <ul class="plan-list">
+          <li>Tudo do Starter +</li>
+          <li>Retorno de até 92%</li>
+          <li>Gerente de conta pessoal</li>
+          <li>Sinais premium diários</li>
+          <li>Saques priorizados (1h)</li>
+          <li>Webinars exclusivos</li>
+        </ul>
+        <a href="/register" class="plan-btn">Abrir Conta Pro</a>
+      </div>
+
+      <div class="plan reveal reveal-d3">
+        <div class="plan-name">VIP</div>
+        <div class="plan-price"><span class="cur">R$</span><span class="val">5.000</span></div>
+        <div class="plan-min">Depósito mínimo</div>
+        <ul class="plan-list">
+          <li>Tudo do Pro +</li>
+          <li>Retorno de até 95%</li>
+          <li>Operações sem risco (3/mês)</li>
+          <li>Análises personalizadas</li>
+          <li>Saques instantâneos</li>
+          <li>Linha direta com analista</li>
+        </ul>
+        <a href="/register" class="plan-btn">Abrir Conta VIP</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section testimonials">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="section-label">Depoimentos</div>
+      <h2 class="section-title">O que dizem nossos traders</h2>
+      <p class="section-sub">Milhares de traders confiam na Donk diariamente.</p>
+    </div>
+
+    <div class="test-carousel reveal">
+      <div class="test-track" id="testTrack">
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-quote">"A plataforma mais rápida que já usei. Saques via PIX caem na hora, e o suporte em português é excelente. Recomendo demais."</p>
+          <div class="test-author">
+            <div class="test-avatar">R</div>
+            <div><div class="test-name">Rafael S.</div><div class="test-role">Trader desde 2024</div></div>
+          </div>
+        </div>
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-quote">"Comecei na conta demo e em 2 semanas já estava operando com confiança. A interface é limpa e os gráficos são muito bons."</p>
+          <div class="test-author">
+            <div class="test-avatar">A</div>
+            <div><div class="test-name">Amanda L.</div><div class="test-role">Trader desde 2025</div></div>
+          </div>
+        </div>
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-quote">"Os retornos de até 95% fazem diferença real. A Donk é séria, transparente e tem as melhores ferramentas do mercado."</p>
+          <div class="test-author">
+            <div class="test-avatar">C</div>
+            <div><div class="test-name">Carlos M.</div><div class="test-role">Trader desde 2023</div></div>
+          </div>
+        </div>
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-quote">"Política anti-lavagem justa de 3×, sem pegadinhas. Outras corretoras pedem 30×, aqui é claro e direto. Confiança total."</p>
+          <div class="test-author">
+            <div class="test-avatar">J</div>
+            <div><div class="test-name">Juliana P.</div><div class="test-role">Trader desde 2025</div></div>
+          </div>
+        </div>
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-quote">"App mobile sincroniza tudo perfeitamente. Posso operar do trabalho, do ônibus, de qualquer lugar. Execução instantânea."</p>
+          <div class="test-author">
+            <div class="test-avatar">L</div>
+            <div><div class="test-name">Lucas M.</div><div class="test-role">Trader desde 2024</div></div>
+          </div>
+        </div>
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-quote">"Os indicadores técnicos avançados me ajudaram a melhorar muito a estratégia. Gráficos responsivos e em tempo real."</p>
+          <div class="test-author">
+            <div class="test-avatar">M</div>
+            <div><div class="test-name">Marina B.</div><div class="test-role">Trader desde 2025</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="test-nav" id="testNav"></div>
+    </div>
+  </div>
+</section>
+
+<!-- APP -->
+<section class="app-section">
+  <div class="app-inner">
+    <div class="reveal">
+      <div class="section-label">App Mobile</div>
+      <h2 class="section-title" style="text-align:left">Opere de qualquer lugar</h2>
+      <p class="section-sub" style="text-align:left;margin:0 0 24px;max-width:520px">
+        Baixe o app da Donk e tenha o mercado no seu bolso. Gráficos em tempo real, notificações de sinais e execução instantânea.
+      </p>
+      <div class="app-badges">
+        <a href="#" class="app-badge">
+          <span class="ic">🍎</span>
+          <span class="txt">Baixar na<strong>App Store</strong></span>
+        </a>
+        <a href="#" class="app-badge">
+          <span class="ic">▶️</span>
+          <span class="txt">Baixar no<strong>Google Play</strong></span>
+        </a>
+      </div>
+    </div>
+    <div class="app-phone reveal reveal-d2">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-logo">Donk<span style="color:#60A5FA">.</span></div>
+          <div class="phone-tabs"><span class="active">Trade</span><span>Portfolio</span><span>Mais</span></div>
+          <div class="phone-chart">
+            <svg viewBox="0 0 220 120" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="pg2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#60A5FA" stop-opacity=".6"/>
+                  <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,90 Q30,80 50,70 T100,55 T150,40 T200,30 T220,20 L220,120 L0,120 Z" fill="url(#pg2)"/>
+              <path d="M0,90 Q30,80 50,70 T100,55 T150,40 T200,30 T220,20" stroke="#fff" stroke-width="2" fill="none"/>
+            </svg>
+          </div>
+          <div class="phone-balance">
+            <small>Saldo disponível</small>
+            <div class="amt">R$ 12.450,00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="section-label">Perguntas Frequentes</div>
+      <h2 class="section-title">Dúvidas? Temos respostas</h2>
+    </div>
+
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <div class="faq-q">O que são opções binárias?<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>Opções binárias são operações financeiras em que você prevê se o preço de um ativo vai subir (CALL) ou cair (PUT) em um período determinado. Se acertar, recebe um retorno fixo (até 95%); se errar, perde o valor investido naquela operação.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Qual o depósito mínimo na Donk?<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>O depósito mínimo é de apenas R$ 10 na conta Starter. Você pode começar com valores baixos e ir aumentando conforme ganha experiência. O valor mínimo por operação é de R$ 1.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Como faço para sacar meus lucros?<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>Saques são via PIX, mínimo R$ 30 e taxa fixa de R$ 2. Processamos em até 24h (Pro: 1h, VIP: instantâneo). A regra anti-lavagem pede volume operado ≥ 3× depósitos — você acompanha o progresso em tempo real.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">A Donk tem conta demo?<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>Sim. Conta demo gratuita com R$ 50.000 em saldo virtual, recarregável ilimitadamente. Pratique todas as estratégias sem risco antes de investir dinheiro real.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Quais métodos de pagamento são aceitos?</div>
+        <div class="faq-a"><p>Para depósitos e saques utilizamos PIX (instantâneo, 24/7). Estamos trabalhando para liberar boleto, cartão de crédito e criptomoedas em breve.</p></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">A plataforma funciona no celular?<span class="arrow">▼</span></div>
+        <div class="faq-a"><p>Sim. Plataforma web totalmente responsiva + apps nativos iOS e Android em breve. Tudo sincronizado em tempo real entre seus dispositivos.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner reveal">
+    <h2 data-i18n="landing.cta.bottom">Pronto para começar?</h2>
+    <p>Abra sua conta gratuita em menos de 1 minuto e comece a operar com a Donk agora mesmo.</p>
+    <a href="/register" class="btn btn-primary btn-large" data-i18n="register.btn">Criar Conta Grátis →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="logo">
+          <div class="logo-mark">D</div>
+          <div class="logo-text">Donk<span>.</span></div>
+        </a>
+        <p>Plataforma de opções binárias com tecnologia de ponta, interface intuitiva e suporte completo em português para traders brasileiros.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Plataforma</h4>
+        <a href="/trade">Web Trader</a>
+        <a href="#">App iOS</a>
+        <a href="#">App Android</a>
+        <a href="/register">Conta Demo</a>
+        <a href="#features">Indicadores</a>
+      </div>
+      <div class="footer-col">
+        <h4>Recursos</h4>
+        <a href="#">Educação</a>
+        <a href="#">Sinais de Trading</a>
+        <a href="#">Blog</a>
+        <a href="#">Calendário Econômico</a>
+        <a href="#">Análises Diárias</a>
+      </div>
+      <div class="footer-col">
+        <h4>Suporte</h4>
+        <a href="/support">Central de Ajuda</a>
+        <a href="/support">Chat ao Vivo</a>
+        <a href="mailto:gabrielmtk10@gmail.com">suporte@donk.com</a>
+        <a href="/transparency">Transparência</a>
+        <a href="#">Termos de Uso</a>
+      </div>
+    </div>
+
+    <div class="risk-warning">
+      <strong>Aviso de Risco:</strong> Opções binárias envolvem alto grau de risco e podem não ser adequadas para todos os investidores.
+      Você pode perder parte ou a totalidade do seu capital investido. Antes de decidir operar, certifique-se de que compreende os riscos
+      envolvidos e considere seus objetivos financeiros, nível de experiência e tolerância ao risco. Nunca invista dinheiro que não pode dar
+      ao luxo de perder. A Donk não oferece aconselhamento financeiro. Opere por sua conta e risco.
+    </div>
+
+    <div class="footer-bot">
+      <div>© 2026 Donk. Todos os direitos reservados.</div>
+      <div class="footer-soc">
+        <a href="#" aria-label="Email"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
+        <a href="#" aria-label="WhatsApp"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.2 3.1c.1.2 2 3.1 4.9 4.3 2.9 1.1 2.9.8 3.4.7.5-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3z"/><path d="M20.5 3.5C18.3 1.2 15.3 0 12.1 0 5.5 0 .2 5.3.2 11.9c0 2.1.5 4.1 1.6 6L0 24l6.3-1.7c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.3 12-11.9 0-3.2-1.2-6.2-3.6-8.4zM12.1 21.8c-1.8 0-3.6-.5-5.2-1.4l-.4-.2-3.8 1 1-3.7-.2-.4c-1-1.6-1.5-3.5-1.5-5.4 0-5.6 4.5-10.1 10.1-10.1 2.7 0 5.2 1.1 7.2 3 1.9 1.9 3 4.5 3 7.2-.1 5.6-4.6 10-10.2 10z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.5" y2="6.5"/></svg></a>
+        <a href="#" aria-label="Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 2.3L1.5 10.4c-.9.4-.9 1.6 0 2l4.7 1.7 1.7 5.7c.2.7 1 .9 1.6.4l2.7-2.4 4.6 3.4c.8.6 1.9.1 2-.9l3-15.7c.2-1.1-.9-2-1.9-1.6zm-4.1 4.4l-7.2 6.7c-.2.2-.4.5-.4.8l-.3 2.6c0 .1-.2.1-.2 0L8.3 13c-.1-.2 0-.4.2-.5l9-5.9c.1-.1.2.1.1.1z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ═════ PARTÍCULAS ═════
+(function(){
+  const c = document.getElementById('particles');
+  if (!c) return;
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('span');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    s.style.animationDelay = Math.random() * 15 + 's';
+    const size = Math.random() * 3 + 1.5;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    if (Math.random() > .6) {
+      s.style.background = '#00D68F';
+      s.style.boxShadow = '0 0 12px #00D68F';
+    }
+    c.appendChild(s);
+  }
+})();
+
+// ═════ NAV SCROLL ═════
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ═════ SCROLL REVEAL ═════
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ═════ TIMELINE FILL (anima ao entrar na view) ═════
+const tlIo = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.getElementById('timelineFill').style.width = '100%';
+      tlIo.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const tlEl = document.querySelector('.timeline-section');
+if (tlEl) tlIo.observe(tlEl);
+
+// ═════ FAQ ═════
+document.querySelectorAll('.faq-item').forEach(item => {
+  item.querySelector('.faq-q').addEventListener('click', () => {
+    item.classList.toggle('open');
+  });
+});
+
+// ═════ TESTIMONIALS CAROUSEL ═════
+(function(){
+  const track = document.getElementById('testTrack');
+  const nav = document.getElementById('testNav');
+  if (!track || !nav) return;
+  const cards = track.children.length;
+  const visible = window.innerWidth > 1024 ? 3 : window.innerWidth > 768 ? 2 : 1;
+  const slides = Math.max(1, cards - visible + 1);
+  let current = 0;
+  for (let i = 0; i < slides; i++) {
+    const d = document.createElement('button');
+    d.className = 'test-dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => go(i));
+    nav.appendChild(d);
+  }
+  function go(i){
+    current = i;
+    const card = track.children[0];
+    const w = card.offsetWidth + 24;
+    track.style.transform = `translateX(-${w * i}px)`;
+    nav.querySelectorAll('.test-dot').forEach((d,idx) => d.classList.toggle('active', idx === i));
+  }
+  setInterval(() => go((current + 1) % slides), 5000);
+  window.addEventListener('resize', () => location.reload());
+})();
+
+// ═════ TICKER AO VIVO ═════
+async function loadTicker(){
+  try {
+    const r = await fetch('/api/public/prices');
+    if (!r.ok) throw 0;
+    const data = await r.json();
+    if (!data.items || !data.items.length) return;
+    const track = document.getElementById('tickerTrack');
+    const items = data.items.map(it => {
+      const sign = it.change >= 0 ? '+' : '';
+      const cls = it.change >= 0 ? 'up' : 'down';
+      const arrow = it.change >= 0 ? '▲' : '▼';
+      const price = Number(it.price).toLocaleString('pt-BR', {
+        minimumFractionDigits: it.price < 1 ? 4 : 2,
+        maximumFractionDigits: it.price < 1 ? 5 : 2
+      });
+      return `<span class="tick-item">
+        <span class="tick-sym">${it.display}</span>
+        <span class="tick-price">${price}</span>
+        <span class="tick-chg ${cls}"><span class="tick-arrow">${arrow}</span> ${sign}${it.change.toFixed(2)}%</span>
+      </span>`;
+    }).join('');
+    // Duplica para loop suave
+    track.innerHTML = items + items;
+  } catch {
+    // Fallback: ticker estático
+    const fallback = [
+      ['BTC/USD', '68.420,00', 2.15, 'up'],
+      ['ETH/USD', '3.824,00', 3.41, 'up'],
+      ['EUR/USD', '1,0854', 0.32, 'up'],
+      ['USD/JPY', '154,82', -0.22, 'down'],
+      ['AAPL', '198,52', 1.23, 'up'],
+      ['OURO', '2.345,80', 0.45, 'up'],
+      ['PETRÓLEO', '78,45', 0.66, 'up'],
+      ['SOL/USD', '230,15', -0.57, 'down'],
+    ];
+    const html = fallback.map(([s,p,c,cls]) => {
+      const arrow = c >= 0 ? '▲' : '▼';
+      const sign = c >= 0 ? '+' : '';
+      return `<span class="tick-item">
+        <span class="tick-sym">${s}</span>
+        <span class="tick-price">${p}</span>
+        <span class="tick-chg ${cls}"><span class="tick-arrow">${arrow}</span> ${sign}${c}%</span>
+      </span>`;
+    }).join('');
+    document.getElementById('tickerTrack').innerHTML = html + html;
+  }
+}
+loadTicker();
+setInterval(loadTicker, 8000);
+
+// ═════ COUNTER ANIMADO (traders) ═════
+(function(){
+  const el = document.getElementById('statTraders');
+  if (!el) return;
+  const target = 1244 + Math.floor(Math.random() * 80);
+  let current = 1100;
+  const tick = () => {
+    if (current < target) {
+      current += Math.ceil((target - current) / 20);
+      el.textContent = current.toLocaleString('pt-BR');
+      requestAnimationFrame(tick);
+    } else {
+      el.textContent = target.toLocaleString('pt-BR');
+    }
+  };
+  setTimeout(tick, 600);
+  // Variação leve no contador a cada 10s
+  setInterval(() => {
+    const delta = Math.floor(Math.random() * 7) - 3;
+    const v = parseInt(el.textContent.replace(/\D/g,''), 10) + delta;
+    el.textContent = v.toLocaleString('pt-BR');
+  }, 10000);
+})();
+
+// ═════ MOBILE MENU ═════
+(function(){
+  const btn = document.getElementById('hamburger');
+  const links = document.querySelector('.nav-links');
+  if (!btn || !links) return;
+  btn.addEventListener('click', () => {
+    const open = links.style.display === 'flex';
+    if (open) {
+      links.style.display = '';
+    } else {
+      links.style.display = 'flex';
+      links.style.position = 'absolute';
+      links.style.top = '70px';
+      links.style.left = '0';
+      links.style.right = '0';
+      links.style.flexDirection = 'column';
+      links.style.background = 'rgba(4,6,15,.95)';
+      links.style.padding = '24px';
+      links.style.borderBottom = '1px solid var(--border)';
+    }
+  });
+})();
+</script>
+<script src="/assets/support-widget.js" defer></script>
+</body>
+</html>

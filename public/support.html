@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suporte — Donk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="/assets/i18n.js" defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0F111A;--surface:#1A1D2B;--card:#222539;--border:#2D3142;--white:#fff;--mist:#C4C9D4;--steel:#8B92A5;--blue:#2979FF;--blue-dark:#1565C0;--blue-glow:rgba(41,121,255,.15);--green:#00e676;--whatsapp:#25D366;--font:'DM Sans',system-ui,sans-serif;--mono:'Space Mono',monospace}
+body{font-family:var(--font);background:var(--bg);color:var(--mist);min-height:100vh}
+
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-mark{width:32px;height:32px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;color:#fff;font-size:15px}
+.logo-text{font-weight:700;font-size:18px;color:var(--white)}
+.logo-text span{color:var(--blue)}
+.back{color:var(--mist);text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--border);border-radius:8px}
+.back:hover{color:var(--white);border-color:var(--blue)}
+
+.container{max-width:780px;margin:40px auto;padding:0 20px}
+h1{font-size:30px;color:var(--white);font-weight:700;margin-bottom:8px;letter-spacing:-.5px}
+.subtitle{color:var(--steel);font-size:15px;margin-bottom:32px;line-height:1.5}
+
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:30px}
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;text-decoration:none;display:flex;align-items:center;gap:16px;transition:all .2s;color:var(--white)}
+.contact-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.contact-card.whatsapp:hover{border-color:var(--whatsapp);box-shadow:0 12px 32px rgba(37,211,102,.25)}
+.contact-icon{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.contact-icon.wa{background:rgba(37,211,102,.15)}
+.contact-icon.em{background:var(--blue-glow)}
+.contact-icon svg{width:30px;height:30px}
+.contact-info .label{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:4px}
+.contact-info .value{font-size:15px;font-weight:700;color:var(--white)}
+.contact-info .hint{font-size:11px;color:var(--steel);margin-top:4px}
+
+.faq{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:24px}
+.faq h2{font-size:18px;color:var(--white);margin-bottom:18px;font-weight:700}
+.faq-item{border-bottom:1px solid var(--border);padding:14px 0}
+.faq-item:last-child{border:none;padding-bottom:0}
+.faq-q{font-size:14px;font-weight:600;color:var(--white);margin-bottom:6px}
+.faq-a{font-size:13px;color:var(--mist);line-height:1.6}
+
+.tip{background:rgba(0,230,118,.05);border:1px solid rgba(0,230,118,.2);border-radius:10px;padding:14px 16px;font-size:13px;color:var(--mist);line-height:1.6;margin-bottom:24px}
+.tip strong{color:var(--green)}
+
+@media(max-width:540px){
+  .contact-grid{grid-template-columns:1fr}
+  h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/" class="logo"><div class="logo-mark">D</div><div class="logo-text">Donk<span>.</span></div></a>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button data-i18n-toggle style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);color:#A5ADC2;font-family:'Space Mono',monospace;font-weight:800;font-size:11px;letter-spacing:.5px;padding:7px 11px;border-radius:8px;cursor:pointer;min-width:42px;transition:all .2s">EN</button>
+    <a href="/trade" class="back">← Voltar</a>
+  </div>
+</div>
+
+<div class="container">
+  <h1>Como podemos ajudar?</h1>
+  <p class="subtitle">
+    Fale com a gente diretamente. Atendimento em português, todos os dias.
+    Resposta normalmente em poucos minutos no WhatsApp.
+  </p>
+
+  <div class="contact-grid">
+    <a href="https://wa.me/5515981202705?text=Olá!%20Preciso%20de%20ajuda%20na%20Donk." target="_blank" rel="noopener" class="contact-card whatsapp">
+      <div class="contact-icon wa">
+        <svg viewBox="0 0 32 32" fill="#25D366" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16.026 0C7.18 0 .025 7.157.025 16.001c0 2.835.745 5.612 2.16 8.05L0 32l8.139-2.131a16 16 0 0 0 7.887 2.058C24.87 31.927 32 24.798 32 15.949 32 11.65 30.33 7.582 27.288 4.54 24.245 1.495 20.297-.014 16.026 0zm0 29.32a13.255 13.255 0 0 1-7.044-2.073l-.502-.31-5.224 1.387 1.382-5.114-.323-.534a13.262 13.262 0 0 1-2.058-7.085C2.257 8.31 8.428 2.156 16.026 2.156c3.692 0 7.157 1.437 9.762 4.045 2.604 2.608 4.04 6.075 4.04 9.748 0 7.598-6.205 13.371-13.802 13.371z"/>
+        </svg>
+      </div>
+      <div class="contact-info">
+        <div class="label">WhatsApp · Mais rápido</div>
+        <div class="value">+55 15 98120-2705</div>
+        <div class="hint">Toque pra abrir conversa</div>
+      </div>
+    </a>
+
+    <a href="mailto:gabrielmtk10@gmail.com?subject=Suporte%20Donk" class="contact-card">
+      <div class="contact-icon em">
+        <svg viewBox="0 0 24 24" fill="#2979FF" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+        </svg>
+      </div>
+      <div class="contact-info">
+        <div class="label">E-mail</div>
+        <div class="value">gabrielmtk10@gmail.com</div>
+        <div class="hint">Resposta em até 24h</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="tip">
+    <strong>💡 Dica:</strong> Se for sobre depósito ou saque, manda o número da
+    operação (#ID) que aparece no histórico. A gente resolve mais rápido.
+  </div>
+
+  <div class="faq">
+    <h2>Perguntas comuns</h2>
+
+    <div class="faq-item">
+      <div class="faq-q">Por quanto tempo demora pra meu depósito cair?</div>
+      <div class="faq-a">
+        Depois de você clicar em "Já paguei" e informar o valor, a equipe confere
+        o recebimento e libera. Costuma sair em alguns minutos durante o horário
+        comercial. Em horários atípicos pode levar mais. Acompanhe o status em
+        <strong>/deposit</strong>.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Por que tem requisito de volume pra sacar?</div>
+      <div class="faq-a">
+        É uma regra anti-lavagem de dinheiro (AML). Pedimos que você opere
+        volume = 3× seus depósitos antes do primeiro saque. É <strong>baixo
+        comparado a corretoras pegadinha</strong> (que cobram 30× ou mais) e
+        totalmente transparente — você vê a barra de progresso o tempo todo
+        no seu perfil. Sem rollover predatório.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Tem taxa de saque?</div>
+      <div class="faq-a">
+        Sim, R$ 2 fixos por saque (cobre o custo da operação PIX). É a única
+        taxa cobrada — sem percentual sobre o valor sacado.
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Qual o saque mínimo e máximo?</div>
+      <div class="faq-a">
+        Mínimo R$ 30. Não temos máximo. Saques grandes podem passar por
+        verificação adicional (envio de documentos no <strong>/profile</strong>).
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q">Posso confiar nessa corretora?</div>
+      <div class="faq-a">
+        Estamos em fase inicial e operando de forma transparente: sem rollover
+        escondido, regras claras, saque liberado sem condições inventadas. Se
+        rolar qualquer problema, tem nosso WhatsApp aí em cima — você fala
+        direto com o dono.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/assets/support-widget.js" defer></script>
+</body>
+</html>
